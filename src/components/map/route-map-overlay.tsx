@@ -330,7 +330,11 @@ function SidebarWaypointEditor({ w, isHighlight, wpIdx, onUpdate, onDelete }: {
 }
 
 export function RouteMapOverlay({ trip, open, onClose }: { trip: Trip; open: boolean; onClose: () => void }) {
-  const { mapboxToken, routes, saveRoute } = useStore();
+  const { mapboxToken, routes, routesLoaded, saveRoute } = useStore();
+  // Routes load in the background; until they arrive the editor must not open or save,
+  // or an empty editor could overwrite the saved route.
+  const routesLoadedRef = useRef(routesLoaded);
+  routesLoadedRef.current = routesLoaded;
   const mapRef = useRef<any>(null);
   const waypointsRef = useRef<WaypointState[]>([]);
   const distanceMarkersRef = useRef<any[]>([]);
@@ -476,6 +480,7 @@ export function RouteMapOverlay({ trip, open, onClose }: { trip: Trip; open: boo
   notesRef.current = notes;
 
   const saveCurrentRoute = useCallback(async (explicit = false) => {
+    if (!routesLoadedRef.current) return;
     const data = {
       waypoints: waypointsRef.current.map(w => ({ id: w.id, lng: w.lng, lat: w.lat, type: w.type, name: w.name, note: w.note, transport: w.transport, imageData: w.imageData, images: w.images, videos: w.videos })),
       notes: notesRef.current,
@@ -859,7 +864,7 @@ export function RouteMapOverlay({ trip, open, onClose }: { trip: Trip; open: boo
   // Initialize map when overlay opens
   useEffect(() => {
     console.log('[Map] Effect: open=', open, 'token=', mapboxToken?.substring(0, 10), 'container=', !!containerRef.current);
-    if (!open || !mapboxToken || !containerRef.current) return;
+    if (!open || !mapboxToken || !routesLoaded || !containerRef.current) return;
     let cancelled = false;
 
     async function initMap() {
@@ -1040,7 +1045,7 @@ export function RouteMapOverlay({ trip, open, onClose }: { trip: Trip; open: boo
       waypointsRef.current = [];
       if (mapRef.current) { mapRef.current.remove(); mapRef.current = null; }
     };
-  }, [open, mapboxToken, trip.id]);
+  }, [open, mapboxToken, routesLoaded, trip.id]);
 
   useEffect(() => {
     if (!open) return;
@@ -1148,6 +1153,14 @@ export function RouteMapOverlay({ trip, open, onClose }: { trip: Trip; open: boo
         {/* Map */}
         <div className="relative min-h-[40vh] md:min-h-0 flex-1 md:flex-none">
           <div ref={containerRef} className="absolute inset-0" />
+          {mapboxToken && !routesLoaded && (
+            <div className="absolute inset-0 flex items-center justify-center bg-bg z-10">
+              <div className="text-center max-w-sm">
+                <div className="text-4xl mb-3 animate-pulse">🗺️</div>
+                <div className="text-lg font-medium text-text mb-2">Loading your route…</div>
+              </div>
+            </div>
+          )}
           {!mapboxToken && (
             <div className="absolute inset-0 flex items-center justify-center bg-bg z-10">
               <div className="text-center max-w-sm">

@@ -60,7 +60,8 @@ export async function loadSettingsFromSupabase(supabase: SupabaseClient, userId:
 
 export async function loadRoutesFromSupabase(supabase: SupabaseClient, userId: string): Promise<Record<number, RouteData>> {
   const { data, error } = await supabase.from('routes').select('*').eq('user_id', userId);
-  if (error) console.error('[Stampomad] loadRoutes error:', error);
+  // Throw rather than return {}: an empty result would look like "no routes" and a save could overwrite real ones.
+  if (error) throw new Error(`loadRoutes: ${error.message || error.code || 'request failed'}`);
   if (!data) return {};
   const routes: Record<number, RouteData> = {};
   data.forEach(r => { routes[r.trip_id] = { waypoints: r.waypoints || [], notes: r.notes || '' }; });

@@ -22,6 +22,8 @@ import { flushOfflineQueue } from '@/lib/offline-sync';
 interface StoreContextType {
   user: User | null;
   loading: boolean;
+  /** Routes load in the background after `loading` clears (they can be large). */
+  routesLoaded: boolean;
   saveError: string | null;
   clearSaveError: () => void;
   trips: Trip[];
@@ -82,6 +84,7 @@ export function useStore() {
 export function StoreProvider({ children, initialUser }: { children: React.ReactNode; initialUser: User | null }) {
   const [user, setUser] = useState<User | null>(initialUser);
   const [loading, setLoading] = useState(true);
+  const [routesLoaded, setRoutesLoaded] = useState(false);
   const [trips, setTrips] = useState<Trip[]>([]);
   const [visitedCountries, setVisitedCountries] = useState<Set<string>>(new Set());
   const [homebase, setHomebaseState] = useState<Homebase | null>(null);
@@ -112,11 +115,35 @@ export function StoreProvider({ children, initialUser }: { children: React.React
       const sb = supabase.current;
       const userId = user!.id;
       console.log('[Stampomad] Loading data for user:', userId);
+      setRoutesLoaded(false);
 
-      let [tripsData, settings, routesData, photosData, profileData, packingData] = await Promise.all([
+      // Routes can be many MB (route-stop photos are stored inline), so they load in the
+      // background: pages render as soon as everything else is in, and route-based
+      // numbers fill in when this resolves. Retried once; on failure routesLoaded stays false
+      // so the route editor never treats "failed" as "no route" and saves over it.
+      (async () => {
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try {
+            const routesData = await loadRoutesFromSupabase(sb, userId);
+            if (cancelled) return;
+            console.log('[Stampomad] Loaded', Object.keys(routesData).length, 'routes');
+            setRoutes(routesData);
+            setRoutesLoaded(true);
+            return;
+          } catch (e) {
+            console.warn('[Stampomad] Routes load attempt', attempt + 1, 'failed:', e);
+          }
+        }
+      })();
+
+      // Group trips (via API to bypass RLS) load alongside the rest instead of after it.
+      const groupTripsPromise = fetch('/api/group-trips')
+        .then(r => (r.ok ? r.json() : null))
+        .catch(e => { console.error('[Stampomad] Failed to load group trips:', e); return null; });
+
+      let [tripsData, settings, photosData, profileData, packingData] = await Promise.all([
         loadTripsFromSupabase(sb, userId),
         loadSettingsFromSupabase(sb, userId),
-        loadRoutesFromSupabase(sb, userId),
         loadPhotosFromSupabase(sb, userId),
         loadProfileFromSupabase(sb, userId),
         loadPackingListsFromSupabase(sb, userId),
@@ -124,11 +151,10 @@ export function StoreProvider({ children, initialUser }: { children: React.React
 
       if (cancelled) return;
 
-      // Load group trips the user is a member of (via API to bypass RLS)
+      // Merge in group trips the user is a member of
       try {
-        const res = await fetch('/api/group-trips');
-        if (res.ok) {
-          const groupTrips = await res.json();
+        const groupTrips = await groupTripsPromise;
+        if (groupTrips) {
           const ownTripIds = new Set(tripsData.map(t => t.id));
           const memberTrips: Trip[] = groupTrips
             .filter((g: any) => !ownTripIds.has(g.id))
@@ -156,7 +182,7 @@ export function StoreProvider({ children, initialUser }: { children: React.React
         console.error('[Stampomad] Failed to load group trips:', e);
       }
 
-      console.log('[Stampomad] Loaded:', tripsData.length, 'trips,', Object.keys(routesData).length, 'routes, settings:', !!settings);
+      console.log('[Stampomad] Loaded:', tripsData.length, 'trips, settings:', !!settings);
 
       // Clean up: remove quickPins for countries that already have a real trip
       const realTripCodes = new Set(tripsData.filter(t => !t.quickPin).map(t => t.code));
@@ -203,7 +229,6 @@ export function StoreProvider({ children, initialUser }: { children: React.React
         setClocksState(defaultClocks);
       }
 
-      setRoutes(routesData);
       console.log('[Stampomad] Setting photos:', Object.keys(photosData).length, 'trips with photos, total photos:', Object.values(photosData).reduce((a, b) => a + b.length, 0));
       setTripPhotos(photosData);
       if (profileData) setProfile(profileData);
@@ -547,7 +572,7 @@ export function StoreProvider({ children, initialUser }: { children: React.React
 
   return (
     <StoreContext.Provider value={{
-      user, loading, saveError, clearSaveError, trips, visitedCountries, homebase, livedPlaces,
+      user, loading, routesLoaded, saveError, clearSaveError, trips, visitedCountries, homebase, livedPlaces,
       routes, tripPhotos, clocks, mapboxToken, anthropicKey, profile, packingLists, wishlist, countTransitAsVisited,
       addTrip, updateTrip, deleteTrip, toggleVisitedCountry,
       addJournalEntry, updateJournalEntry, deleteJournalEntry: deleteJournalEntryAction,
