@@ -39,6 +39,12 @@ export function Globe({ visitedCodes, countryCounts }: GlobeProps) {
 
     const path = d3.geoPath(projection);
 
+    // Atmosphere
+    svg.select<SVGCircleElement>('.globe-atmosphere')
+      .attr('cx', width / 2)
+      .attr('cy', height / 2)
+      .attr('r', projection.scale() * 1.08);
+
     // Ocean glow
     svg.select<SVGCircleElement>('.globe-ocean')
       .attr('cx', width / 2)
@@ -76,15 +82,30 @@ export function Globe({ visitedCodes, countryCounts }: GlobeProps) {
       .rotate(rotationRef.current)
       .clipAngle(90);
 
-    // Defs for glow
+    // Defs for glow + gradients
     const defs = svg.append('defs');
     const filter = defs.append('filter').attr('id', 'globe-glow');
-    filter.append('feGaussianBlur').attr('stdDeviation', '8').attr('result', 'blur');
+    filter.append('feGaussianBlur').attr('stdDeviation', '12').attr('result', 'blur');
     filter.append('feComposite').attr('in', 'SourceGraphic').attr('in2', 'blur').attr('operator', 'over');
 
     const radialGrad = defs.append('radialGradient').attr('id', 'ocean-grad');
-    radialGrad.append('stop').attr('offset', '0%').attr('stop-color', '#1a2a3a');
-    radialGrad.append('stop').attr('offset', '100%').attr('stop-color', '#0d1520');
+    radialGrad.append('stop').attr('offset', '0%').attr('stop-color', '#1a3045');
+    radialGrad.append('stop').attr('offset', '50%').attr('stop-color', '#122438');
+    radialGrad.append('stop').attr('offset', '100%').attr('stop-color', '#0a1825');
+
+    const atmosphereGrad = defs.append('radialGradient').attr('id', 'atmosphere-grad');
+    atmosphereGrad.append('stop').attr('offset', '85%').attr('stop-color', 'transparent');
+    atmosphereGrad.append('stop').attr('offset', '93%').attr('stop-color', 'rgba(78, 205, 196, 0.08)');
+    atmosphereGrad.append('stop').attr('offset', '100%').attr('stop-color', 'rgba(78, 205, 196, 0.2)');
+
+    // Atmosphere halo
+    svg.append('circle')
+      .attr('class', 'globe-atmosphere')
+      .attr('cx', width / 2)
+      .attr('cy', height / 2)
+      .attr('r', projection.scale() * 1.08)
+      .attr('fill', 'url(#atmosphere-grad)')
+      .attr('stroke', 'none');
 
     // Ocean
     svg.append('circle')
@@ -99,7 +120,7 @@ export function Globe({ visitedCodes, countryCounts }: GlobeProps) {
     svg.append('path')
       .attr('class', 'globe-graticule')
       .attr('fill', 'none')
-      .attr('stroke', 'rgba(255,255,255,0.04)')
+      .attr('stroke', 'rgba(78, 205, 196, 0.06)')
       .attr('stroke-width', 0.5);
 
     // Load world data
@@ -107,6 +128,11 @@ export function Globe({ visitedCodes, countryCounts }: GlobeProps) {
       .then(r => r.json())
       .then((world: Topology) => {
         const countries = feature(world, world.objects.countries as any);
+
+        const visitedColorScale = d3.scaleLinear<string>()
+          .domain([0, 1, 3, 8])
+          .range(['#c9a96e', '#e8c47a', '#4ecdc4', '#52b788'])
+          .clamp(true);
 
         svg.selectAll('.country')
           .data((countries as any).features as GeoJSON.Feature[])
@@ -116,16 +142,17 @@ export function Globe({ visitedCodes, countryCounts }: GlobeProps) {
           .attr('fill', (d: any) => {
             const alpha = numToAlpha[Number(d.id)];
             if (alpha && visitedSet.current.has(alpha)) {
-              return 'var(--sm-gold, #c9a96e)';
+              const count = countryCounts[alpha] || 1;
+              return visitedColorScale(count);
             }
-            return 'rgba(255,255,255,0.06)';
+            return 'rgba(255,255,255,0.08)';
           })
           .attr('stroke', (d: any) => {
             const alpha = numToAlpha[Number(d.id)];
             if (alpha && visitedSet.current.has(alpha)) {
-              return 'rgba(201,169,110,0.5)';
+              return 'rgba(255,255,255,0.4)';
             }
-            return 'rgba(255,255,255,0.08)';
+            return 'rgba(255,255,255,0.1)';
           })
           .attr('stroke-width', 0.5)
           .style('cursor', 'pointer')
@@ -136,9 +163,9 @@ export function Globe({ visitedCodes, countryCounts }: GlobeProps) {
             const name = alpha ? countryNames[alpha] : '';
 
             if (!isVisited) {
-              d3.select(this).attr('fill', 'rgba(255,255,255,0.12)');
+              d3.select(this).attr('fill', 'rgba(78, 205, 196, 0.15)');
             } else {
-              d3.select(this).attr('fill', 'var(--sm-gold-light, #f0d090)');
+              d3.select(this).attr('fill', '#f0d090').attr('stroke', 'rgba(255,255,255,0.6)');
             }
 
             const tooltip = tooltipRef.current;
@@ -164,25 +191,28 @@ export function Globe({ visitedCodes, countryCounts }: GlobeProps) {
           .on('mouseleave', function (_: MouseEvent, d: any) {
             const alpha = numToAlpha[Number(d.id)];
             const isVisited = alpha && visitedSet.current.has(alpha);
-            d3.select(this).attr('fill', isVisited
-              ? 'var(--sm-gold, #c9a96e)'
-              : 'rgba(255,255,255,0.06)');
+            if (isVisited) {
+              const count = alpha ? (countryCounts[alpha] || 1) : 1;
+              d3.select(this).attr('fill', visitedColorScale(count)).attr('stroke', 'rgba(255,255,255,0.4)');
+            } else {
+              d3.select(this).attr('fill', 'rgba(255,255,255,0.08)');
+            }
             const tooltip = tooltipRef.current;
             if (tooltip) tooltip.style.opacity = '0';
             // Resume rotation after a delay
             setTimeout(() => { if (!isDragging.current) autoRotate.current = true; }, 2000);
           });
 
-        // Outer ring glow
+        // Outer ring glow — teal
         svg.append('circle')
           .attr('class', 'globe-ring')
           .attr('cx', width / 2)
           .attr('cy', height / 2)
           .attr('r', projection.scale())
           .attr('fill', 'none')
-          .attr('stroke', 'var(--sm-gold, #c9a96e)')
-          .attr('stroke-width', 1)
-          .attr('opacity', 0.15)
+          .attr('stroke', 'var(--sm-teal, #4ecdc4)')
+          .attr('stroke-width', 1.5)
+          .attr('opacity', 0.25)
           .attr('filter', 'url(#globe-glow)');
 
         setLoaded(true);
@@ -240,8 +270,8 @@ export function Globe({ visitedCodes, countryCounts }: GlobeProps) {
     <div className="relative w-full aspect-square max-w-[560px] mx-auto">
       {/* Background ambient glow */}
       <div
-        className="absolute inset-0 rounded-full opacity-20 blur-3xl pointer-events-none"
-        style={{ background: 'radial-gradient(circle, var(--sm-gold) 0%, transparent 70%)' }}
+        className="absolute inset-0 rounded-full opacity-30 blur-3xl pointer-events-none"
+        style={{ background: 'radial-gradient(circle, var(--sm-teal) 0%, var(--sm-gold) 40%, transparent 70%)' }}
       />
       <svg
         ref={svgRef}
