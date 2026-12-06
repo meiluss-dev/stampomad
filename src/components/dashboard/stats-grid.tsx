@@ -130,12 +130,12 @@ export function StatsGrid() {
         {stats.map(s => (
           <div
             key={s.label}
-            className={`bg-bg3 border border-white/[0.08] rounded-2xl p-4 sm:p-6 relative overflow-hidden${s.onClick ? ' cursor-pointer hover:border-gold/30 transition-colors' : ''}`}
+            className={`stat-shine bg-bg3 border border-white/[0.08] rounded-2xl p-4 sm:p-6 relative overflow-hidden transition-all duration-300 hover:border-white/[0.14] hover:shadow-[0_4px_20px_rgba(0,0,0,0.2)]${s.onClick ? ' cursor-pointer hover:border-gold/30' : ''}`}
             onClick={s.onClick}
           >
-            <div className={`absolute top-0 left-0 right-0 h-[3px]`}
+            <div className="absolute top-0 left-0 right-0 h-[3px]"
                  style={{ background: `linear-gradient(90deg, var(--color-${s.color}), var(--color-${s.color}-light, var(--color-${s.color})))` }} />
-            <div className="absolute right-3 sm:right-5 top-3 sm:top-5 text-[24px] sm:text-[28px] opacity-30">{s.icon}</div>
+            <div className="absolute right-3 sm:right-5 top-3 sm:top-5 text-[24px] sm:text-[28px] opacity-20">{s.icon}</div>
             <div className="text-[11px] sm:text-[12px] text-text-muted uppercase tracking-wider mb-1.5 sm:mb-2">{s.label}</div>
             <div className="font-[family-name:var(--font-playfair)] text-2xl sm:text-4xl text-text">{s.value}</div>
             <div className="text-[11px] sm:text-[12px] text-text-muted mt-1">{s.sub}</div>

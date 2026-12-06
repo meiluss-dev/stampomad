@@ -41,10 +41,10 @@ export function Testimonials() {
 
   return (
     <section className="border-t border-white/[0.06]">
-      <div className="max-w-5xl mx-auto px-6 py-20 md:py-28">
+      <div className="max-w-5xl mx-auto px-6 py-20 md:py-32">
         <div className="text-center mb-14">
           <div className="text-xs text-text-muted uppercase tracking-[3px] mb-3">{t('landing_testimonials_sub')}</div>
-          <h2 className="font-[family-name:var(--font-playfair)] text-3xl md:text-4xl">
+          <h2 className="font-[family-name:var(--font-playfair)] text-3xl md:text-[2.5rem] leading-tight">
             {t('landing_testimonials_title')}
           </h2>
           <div className="flex items-center justify-center gap-2 mt-4">
@@ -57,12 +57,12 @@ export function Testimonials() {
           {reviews.slice(0, 6).map(review => (
             <div
               key={review.id}
-              className="bg-bg2 border border-white/[0.06] rounded-2xl p-6 hover:border-white/[0.12] transition-all"
+              className="testimonial-card feature-card border border-white/[0.06] rounded-2xl p-6"
             >
               <Stars count={review.rating} />
-              <p className="text-sm text-text-muted mt-4 leading-relaxed">&ldquo;{review.comment}&rdquo;</p>
+              <p className="text-sm text-text/80 mt-4 leading-relaxed italic">&ldquo;{review.comment}&rdquo;</p>
               <div className="flex items-center gap-3 mt-5 pt-4 border-t border-white/[0.06]">
-                <div className="w-8 h-8 rounded-full bg-gold/20 text-gold flex items-center justify-center text-sm font-semibold shrink-0">
+                <div className="w-9 h-9 rounded-full bg-gradient-to-br from-gold/30 to-gold/10 text-gold flex items-center justify-center text-sm font-semibold shrink-0">
                   {review.reviewer_name.charAt(0).toUpperCase()}
                 </div>
                 <div>

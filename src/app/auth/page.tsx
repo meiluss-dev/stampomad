@@ -54,25 +54,27 @@ export default function AuthPage() {
   }
 
   return (
-    <div className="fixed inset-0 bg-bg flex items-center justify-center">
-      <div className="bg-bg2 border border-white/[0.08] rounded-3xl p-6 sm:p-12 w-full max-w-[420px] mx-4 sm:mx-0 text-center">
-        <h1 className="font-[family-name:var(--font-playfair)] text-[32px] text-gold mb-2">
-          Stampo<span className="text-text font-normal">mad</span>
+    <div className="fixed inset-0 bg-bg flex items-center justify-center overflow-hidden">
+      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-gold/[0.04] blur-[120px] pointer-events-none" />
+      <div className="absolute bottom-0 left-0 w-[400px] h-[400px] rounded-full bg-teal/[0.03] blur-[100px] pointer-events-none" />
+      <div className="relative bg-bg2/80 backdrop-blur-xl border border-white/[0.1] rounded-3xl p-6 sm:p-12 w-full max-w-[420px] mx-4 sm:mx-0 text-center shadow-[0_8px_32px_rgba(0,0,0,0.4)]">
+        <h1 className="font-[family-name:var(--font-playfair)] text-[32px] text-gradient-gold mb-2">
+          Stampo<span className="text-text font-normal" style={{ WebkitTextFillColor: 'var(--sm-text)' }}>mad</span>
         </h1>
         <p className="text-sm text-text-muted mb-9">Stamp the world. Log your journey.</p>
 
         <button
           onClick={signInWithGoogle}
-          className="flex items-center justify-center gap-2.5 w-full bg-white text-[#333] rounded-xl py-3 text-sm font-medium cursor-pointer hover:bg-gray-100 hover:-translate-y-px transition-all"
+          className="flex items-center justify-center gap-2.5 w-full bg-white text-[#333] rounded-xl py-3 text-sm font-medium cursor-pointer hover:bg-gray-50 hover:-translate-y-px hover:shadow-lg transition-all duration-300"
         >
           <img src="https://www.google.com/favicon.ico" alt="G" className="w-5 h-5" />
           Continue with Google
         </button>
 
-        <div className="flex items-center gap-3 my-5 text-text-muted text-xs">
-          <div className="flex-1 h-px bg-white/[0.08]" />
+        <div className="flex items-center gap-3 my-6 text-text-muted text-xs">
+          <div className="flex-1 h-px bg-gradient-to-r from-transparent via-white/[0.12] to-transparent" />
           or
-          <div className="flex-1 h-px bg-white/[0.08]" />
+          <div className="flex-1 h-px bg-gradient-to-r from-transparent via-white/[0.12] to-transparent" />
         </div>
 
         {error && (
@@ -89,48 +91,48 @@ export default function AuthPage() {
         {mode === 'login' ? (
           <div>
             <input
-              className="w-full bg-bg3 border border-white/[0.08] rounded-[10px] py-3 px-3.5 text-text text-sm outline-none mb-3 placeholder:text-text-muted focus:border-gold transition-colors"
+              className="w-full bg-bg3/80 border border-white/[0.08] rounded-xl py-3 px-4 text-text text-sm outline-none mb-3 placeholder:text-text-muted focus:border-gold/50 focus:bg-bg3 focus:shadow-[0_0_0_3px_rgba(201,169,110,0.1)] transition-all duration-200"
               type="email" placeholder="Email address"
               value={email} onChange={e => setEmail(e.target.value)}
             />
             <input
-              className="w-full bg-bg3 border border-white/[0.08] rounded-[10px] py-3 px-3.5 text-text text-sm outline-none mb-3 placeholder:text-text-muted focus:border-gold transition-colors"
+              className="w-full bg-bg3/80 border border-white/[0.08] rounded-xl py-3 px-4 text-text text-sm outline-none mb-4 placeholder:text-text-muted focus:border-gold/50 focus:bg-bg3 focus:shadow-[0_0_0_3px_rgba(201,169,110,0.1)] transition-all duration-200"
               type="password" placeholder="Password"
               value={password} onChange={e => setPassword(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && signInWithEmail()}
             />
-            <button onClick={signInWithEmail} className="w-full bg-gold text-bg rounded-xl py-3 text-sm font-medium cursor-pointer hover:opacity-85 transition-all">
+            <button onClick={signInWithEmail} className="w-full bg-gold text-bg rounded-xl py-3 text-sm font-semibold cursor-pointer glow-gold hover:-translate-y-px transition-all duration-300">
               Sign in
             </button>
-            <p className="text-sm text-text-muted mt-4">
+            <p className="text-sm text-text-muted mt-5">
               Don&apos;t have an account?{' '}
-              <button onClick={() => { setMode('signup'); setError(''); }} className="text-gold hover:underline">Sign up</button>
+              <button onClick={() => { setMode('signup'); setError(''); }} className="text-gold hover:text-gold-light transition-colors font-medium">Sign up</button>
             </p>
           </div>
         ) : (
           <div>
             <input
-              className="w-full bg-bg3 border border-white/[0.08] rounded-[10px] py-3 px-3.5 text-text text-sm outline-none mb-3 placeholder:text-text-muted focus:border-gold transition-colors"
+              className="w-full bg-bg3/80 border border-white/[0.08] rounded-xl py-3 px-4 text-text text-sm outline-none mb-3 placeholder:text-text-muted focus:border-gold/50 focus:bg-bg3 focus:shadow-[0_0_0_3px_rgba(201,169,110,0.1)] transition-all duration-200"
               type="text" placeholder="Your name"
               value={name} onChange={e => setName(e.target.value)}
             />
             <input
-              className="w-full bg-bg3 border border-white/[0.08] rounded-[10px] py-3 px-3.5 text-text text-sm outline-none mb-3 placeholder:text-text-muted focus:border-gold transition-colors"
+              className="w-full bg-bg3/80 border border-white/[0.08] rounded-xl py-3 px-4 text-text text-sm outline-none mb-3 placeholder:text-text-muted focus:border-gold/50 focus:bg-bg3 focus:shadow-[0_0_0_3px_rgba(201,169,110,0.1)] transition-all duration-200"
               type="email" placeholder="Email address"
               value={email} onChange={e => setEmail(e.target.value)}
             />
             <input
-              className="w-full bg-bg3 border border-white/[0.08] rounded-[10px] py-3 px-3.5 text-text text-sm outline-none mb-3 placeholder:text-text-muted focus:border-gold transition-colors"
+              className="w-full bg-bg3/80 border border-white/[0.08] rounded-xl py-3 px-4 text-text text-sm outline-none mb-4 placeholder:text-text-muted focus:border-gold/50 focus:bg-bg3 focus:shadow-[0_0_0_3px_rgba(201,169,110,0.1)] transition-all duration-200"
               type="password" placeholder="Password (min 6 chars)"
               value={password} onChange={e => setPassword(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && signUpWithEmail()}
             />
-            <button onClick={signUpWithEmail} className="w-full bg-gold text-bg rounded-xl py-3 text-sm font-medium cursor-pointer hover:opacity-85 transition-all">
+            <button onClick={signUpWithEmail} className="w-full bg-gold text-bg rounded-xl py-3 text-sm font-semibold cursor-pointer glow-gold hover:-translate-y-px transition-all duration-300">
               Create account
             </button>
-            <p className="text-sm text-text-muted mt-4">
+            <p className="text-sm text-text-muted mt-5">
               Already have an account?{' '}
-              <button onClick={() => { setMode('login'); setError(''); }} className="text-gold hover:underline">Sign in</button>
+              <button onClick={() => { setMode('login'); setError(''); }} className="text-gold hover:text-gold-light transition-colors font-medium">Sign in</button>
             </p>
           </div>
         )}

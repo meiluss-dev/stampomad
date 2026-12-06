@@ -12,7 +12,7 @@ export function LandingNav({ isLoggedIn }: { isLoggedIn: boolean }) {
 
   return (
     <>
-      <nav className="flex items-center justify-between px-4 sm:px-6 md:px-12 py-3 md:py-5 border-b border-white/[0.08] bg-bg/80 backdrop-blur-md sticky top-0 z-50">
+      <nav className="flex items-center justify-between px-4 sm:px-6 md:px-12 py-3 md:py-4 border-b border-white/[0.06] bg-bg/70 backdrop-blur-xl sticky top-0 z-50">
         <Link href="/" className="shrink-0">
           <span className="hidden md:inline"><StampLogo size="md" /></span>
           <span className="md:hidden"><StampLogo size="sm" /></span>
@@ -35,7 +35,7 @@ export function LandingNav({ isLoggedIn }: { isLoggedIn: boolean }) {
           {isLoggedIn ? (
             <Link
               href="/dashboard"
-              className="px-5 py-2.5 bg-gold text-bg rounded-xl text-sm font-medium hover:opacity-90 transition-all"
+              className="px-5 py-2.5 bg-gold text-bg rounded-xl text-sm font-semibold glow-gold hover:-translate-y-px transition-all duration-300"
             >
               {t('landing_go_dashboard')}
             </Link>
@@ -49,7 +49,7 @@ export function LandingNav({ isLoggedIn }: { isLoggedIn: boolean }) {
               </Link>
               <Link
                 href="/auth"
-                className="px-5 py-2.5 bg-gold text-bg rounded-xl text-sm font-medium hover:opacity-90 transition-all"
+                className="px-5 py-2.5 bg-gold text-bg rounded-xl text-sm font-semibold glow-gold hover:-translate-y-px transition-all duration-300"
               >
                 {t('landing_get_started')}
               </Link>

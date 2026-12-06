@@ -46,17 +46,19 @@ export function LandingContent({ isLoggedIn }: { isLoggedIn: boolean }) {
 
       {/* Hero with Globe */}
       <section className="relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-gold/[0.03] via-transparent to-transparent" />
-        <div className="max-w-6xl mx-auto px-6 pt-16 pb-8 md:pt-24 md:pb-12 relative">
+        <div className="absolute inset-0 bg-gradient-to-b from-gold/[0.06] via-teal/[0.02] to-transparent" />
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[800px] rounded-full bg-gold/[0.03] blur-[120px] pointer-events-none" />
+        <div className="max-w-6xl mx-auto px-6 pt-20 pb-8 md:pt-28 md:pb-12 relative">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-4 items-center">
             <div className="text-center lg:text-left">
-              <div className="inline-flex items-center gap-2 bg-gold/10 border border-gold/20 rounded-full px-4 py-1.5 text-xs text-gold mb-8">
-                <span>&#10024;</span> {t('landing_badge')}
+              <div className="relative inline-flex items-center gap-2 bg-gold/10 border border-gold/25 rounded-full px-4 py-1.5 text-xs text-gold mb-8 overflow-hidden">
+                <div className="absolute inset-0 shimmer-border opacity-20 rounded-full" />
+                <span className="relative">&#10024;</span> <span className="relative">{t('landing_badge')}</span>
               </div>
-              <h1 className="font-[family-name:var(--font-playfair)] text-4xl md:text-5xl lg:text-6xl leading-tight mb-6">
+              <h1 className="font-[family-name:var(--font-playfair)] text-4xl md:text-5xl lg:text-[3.5rem] xl:text-[4rem] leading-[1.1] mb-6 tracking-[-0.02em]">
                 {t('landing_hero_1')}
                 <br />
-                <span className="text-gold">{t('landing_hero_2')}</span>
+                <span className="text-gradient-gold">{t('landing_hero_2')}</span>
               </h1>
               <p className="text-text-muted text-lg md:text-xl max-w-lg mb-10 leading-relaxed mx-auto lg:mx-0">
                 {t('landing_hero_desc')}
@@ -64,13 +66,13 @@ export function LandingContent({ isLoggedIn }: { isLoggedIn: boolean }) {
               <div className="flex flex-col sm:flex-row items-center lg:items-start justify-center lg:justify-start gap-4">
                 <Link
                   href={isLoggedIn ? '/dashboard' : '/auth'}
-                  className="px-8 py-3.5 bg-gold text-bg rounded-xl text-base font-medium hover:opacity-90 transition-all hover:-translate-y-0.5"
+                  className="px-8 py-3.5 bg-gold text-bg rounded-xl text-base font-semibold glow-gold hover:-translate-y-0.5 transition-all duration-300"
                 >
                   {isLoggedIn ? t('landing_go_dashboard') : t('landing_start_free')}
                 </Link>
                 <a
                   href="#features"
-                  className="px-8 py-3.5 border border-white/[0.12] rounded-xl text-base text-text-muted hover:text-text hover:border-white/[0.2] transition-all"
+                  className="px-8 py-3.5 border border-white/[0.12] rounded-xl text-base text-text-muted hover:text-text hover:border-gold/30 hover:bg-gold/[0.04] transition-all duration-300"
                 >
                   {t('landing_see_features')}
                 </a>
@@ -90,19 +92,21 @@ export function LandingContent({ isLoggedIn }: { isLoggedIn: boolean }) {
       </section>
 
       {/* Features */}
-      <section id="features" className="max-w-5xl mx-auto px-6 py-20 md:py-28">
+      <section id="features" className="max-w-5xl mx-auto px-6 py-20 md:py-32">
         <div className="text-center mb-16">
           <div className="text-xs text-text-muted uppercase tracking-[3px] mb-3">{t('landing_features_sub')}</div>
-          <h2 className="font-[family-name:var(--font-playfair)] text-3xl md:text-4xl">
-            {t('landing_features_title_1')} <span className="text-gold">{t('landing_features_title_2')}</span>
+          <h2 className="font-[family-name:var(--font-playfair)] text-3xl md:text-[2.5rem] leading-tight">
+            {t('landing_features_title_1')} <span className="text-gradient-gold">{t('landing_features_title_2')}</span>
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {FEATURES.map(f => (
-            <div key={f.key} className="bg-bg2 border border-white/[0.06] rounded-2xl p-6 hover:border-white/[0.12] transition-all group">
-              <div className="text-3xl mb-4 group-hover:scale-110 transition-transform">{f.icon}</div>
-              <h3 className="font-medium text-base mb-2">{t(`landing_feat_${f.key}`)}</h3>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
+          {FEATURES.map((f, i) => (
+            <div key={f.key} className="feature-card border border-white/[0.06] rounded-2xl p-6 group">
+              <div className="w-11 h-11 rounded-xl bg-gold/10 border border-gold/15 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 group-hover:bg-gold/15 transition-all duration-300">
+                {f.icon}
+              </div>
+              <h3 className="font-medium text-[15px] mb-2">{t(`landing_feat_${f.key}`)}</h3>
               <p className="text-sm text-text-muted leading-relaxed">{t(`landing_feat_${f.key}_desc`)}</p>
             </div>
           ))}
@@ -110,23 +114,25 @@ export function LandingContent({ isLoggedIn }: { isLoggedIn: boolean }) {
       </section>
 
       {/* How it works */}
-      <section className="bg-bg2/50 border-y border-white/[0.06]">
-        <div className="max-w-4xl mx-auto px-6 py-20 md:py-28">
+      <section className="relative border-y border-white/[0.06] overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-gold/[0.03] via-transparent to-teal/[0.02]" />
+        <div className="max-w-4xl mx-auto px-6 py-20 md:py-32 relative">
           <div className="text-center mb-16">
             <div className="text-xs text-text-muted uppercase tracking-[3px] mb-3">{t('landing_steps_sub')}</div>
-            <h2 className="font-[family-name:var(--font-playfair)] text-3xl md:text-4xl">
-              {t('landing_steps_title_1')} <span className="text-gold">{t('landing_steps_title_2')}</span>
+            <h2 className="font-[family-name:var(--font-playfair)] text-3xl md:text-[2.5rem] leading-tight">
+              {t('landing_steps_title_1')} <span className="text-gradient-gold">{t('landing_steps_title_2')}</span>
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 relative">
+            <div className="hidden md:block absolute top-6 left-[calc(16.67%+24px)] right-[calc(16.67%+24px)] h-px bg-gradient-to-r from-gold/20 via-gold/40 to-gold/20" />
             {STEPS.map(s => (
-              <div key={s.step} className="text-center">
-                <div className="w-12 h-12 bg-gold/10 border border-gold/20 rounded-full flex items-center justify-center text-gold font-[family-name:var(--font-playfair)] text-xl mx-auto mb-4">
+              <div key={s.step} className="text-center step-card">
+                <div className="w-12 h-12 bg-gold/15 border border-gold/25 rounded-full flex items-center justify-center text-gold font-[family-name:var(--font-playfair)] text-xl mx-auto mb-5 relative shadow-[0_0_20px_rgba(201,169,110,0.15)]">
                   {s.step}
                 </div>
                 <h3 className="font-medium text-base mb-2">{t(`landing_${s.key}`)}</h3>
-                <p className="text-sm text-text-muted leading-relaxed">{t(`landing_${s.key}_desc`)}</p>
+                <p className="text-sm text-text-muted leading-relaxed max-w-[260px] mx-auto">{t(`landing_${s.key}_desc`)}</p>
               </div>
             ))}
           </div>
@@ -137,36 +143,39 @@ export function LandingContent({ isLoggedIn }: { isLoggedIn: boolean }) {
       <Testimonials />
 
       {/* CTA */}
-      <section className="max-w-3xl mx-auto px-6 py-20 md:py-28 text-center">
-        <h2 className="font-[family-name:var(--font-playfair)] text-3xl md:text-5xl mb-5">
-          {t('landing_cta_title_1')} <span className="text-gold">{t('landing_cta_title_2')}</span>?
-        </h2>
-        <p className="text-text-muted text-lg mb-10 max-w-xl mx-auto">
-          {t('landing_cta_desc')}
-        </p>
-        {isLoggedIn ? (
-          <Link
-            href="/dashboard"
-            className="inline-block px-10 py-4 bg-gold text-bg rounded-xl text-base font-medium hover:opacity-90 transition-all hover:-translate-y-0.5"
-          >
-            {t('landing_back_dashboard')}
-          </Link>
-        ) : (
-          <Link
-            href="/auth"
-            className="inline-block px-10 py-4 bg-gold text-bg rounded-xl text-base font-medium hover:opacity-90 transition-all hover:-translate-y-0.5"
-          >
-            {t('landing_cta_btn')}
-          </Link>
-        )}
+      <section className="relative py-20 md:py-32 overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-t from-gold/[0.04] via-transparent to-transparent" />
+        <div className="max-w-3xl mx-auto px-6 text-center relative">
+          <h2 className="font-[family-name:var(--font-playfair)] text-3xl md:text-5xl mb-5 tracking-[-0.02em]">
+            {t('landing_cta_title_1')} <span className="text-gradient-gold">{t('landing_cta_title_2')}</span>?
+          </h2>
+          <p className="text-text-muted text-lg mb-10 max-w-xl mx-auto leading-relaxed">
+            {t('landing_cta_desc')}
+          </p>
+          {isLoggedIn ? (
+            <Link
+              href="/dashboard"
+              className="inline-block px-10 py-4 bg-gold text-bg rounded-xl text-base font-semibold glow-gold hover:-translate-y-0.5 transition-all duration-300"
+            >
+              {t('landing_back_dashboard')}
+            </Link>
+          ) : (
+            <Link
+              href="/auth"
+              className="inline-block px-10 py-4 bg-gold text-bg rounded-xl text-base font-semibold glow-gold hover:-translate-y-0.5 transition-all duration-300"
+            >
+              {t('landing_cta_btn')}
+            </Link>
+          )}
+        </div>
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-white/[0.06] py-10 px-6">
+      <footer className="border-t border-white/[0.06] py-12 md:py-16 px-6">
         <div className="max-w-5xl mx-auto">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-8">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-12 mb-10">
             <div>
-              <div className="mb-3">
+              <div className="mb-4">
                 <StampLogo size="sm" />
               </div>
               <p className="text-xs text-text-muted leading-relaxed">
