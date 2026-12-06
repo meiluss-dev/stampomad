@@ -203,3 +203,6 @@ html:not([data-theme="light"]):not([data-theme="colorful"]) .sky-scope {
 
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Never let a too-wide row make the whole page pan sideways on phones (clip keeps sticky headers working). */
+html, body { overflow-x: clip; }

@@ -27,8 +27,8 @@ export function LandingNav({ isLoggedIn }: { isLoggedIn: boolean }) {
 
   return (
     <>
-      <nav className="flex items-center justify-between px-4 sm:px-6 md:px-12 py-3 md:py-4 border-b border-white/[0.06] bg-bg/40 backdrop-blur-xl sticky top-0 z-50">
-        <Link href="/" className="shrink-0">
+      <nav className="flex items-center justify-between gap-2 px-3 sm:px-6 md:px-12 py-3 md:py-4 border-b border-white/[0.06] bg-bg/40 backdrop-blur-xl sticky top-0 z-50">
+        <Link href="/" className="min-w-0">
           <span className="hidden md:inline"><StampLogo size="md" /></span>
           <span className="md:hidden"><StampLogo size="sm" /></span>
         </Link>
@@ -74,19 +74,19 @@ export function LandingNav({ isLoggedIn }: { isLoggedIn: boolean }) {
         </div>
 
         {/* Mobile: CTA + burger */}
-        <div className="flex md:hidden items-center gap-2">
+        <div className="flex md:hidden items-center gap-1.5 shrink-0">
           <ThemeToggle />
           {isLoggedIn ? (
             <Link
               href="/dashboard"
-              className="px-3.5 py-2 btn-sun rounded-xl text-xs font-semibold transition-all"
+              className="px-3 py-2 btn-sun rounded-xl text-xs font-semibold transition-all whitespace-nowrap"
             >
               {t('landing_dashboard')}
             </Link>
           ) : (
             <Link
               href="/auth"
-              className="px-3.5 py-2 btn-sun rounded-xl text-xs font-semibold transition-all"
+              className="px-3 py-2 btn-sun rounded-xl text-xs font-semibold transition-all whitespace-nowrap"
             >
               {t('landing_get_started')}
             </Link>

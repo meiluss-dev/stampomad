@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useCallback, useRef } from 'react';
+import { StampLogo } from '@/components/stamp-logo';
 import Link from 'next/link';
 import { countryNames, countryFlag } from '@/lib/countries';
 import { Globe } from '@/components/landing/globe';
@@ -273,8 +274,9 @@ export default function ExplorePage() {
     <div className="min-h-screen text-text">
       {/* Nav */}
       <nav className="flex items-center justify-between px-6 md:px-12 py-5 border-b border-white/[0.08] bg-bg/60 backdrop-blur-xl sticky top-0 z-50">
-        <Link href="/" className="font-[family-name:var(--font-playfair)] text-[22px] text-gold tracking-wide hover:opacity-80 transition-opacity">
-          Stampo<span className="text-text font-normal">mad</span>
+        <Link href="/" className="hover:opacity-80 transition-opacity" aria-label="Stampomad home">
+          <span className="hidden md:inline"><StampLogo size="md" /></span>
+          <span className="md:hidden"><StampLogo size="sm" /></span>
         </Link>
         <div className="flex items-center gap-3">
           <Link href="/dashboard" className="px-5 py-2.5 bg-gold text-bg rounded-xl text-sm font-medium hover:opacity-90 transition-all">
@@ -552,8 +554,8 @@ export default function ExplorePage() {
       {/* Footer */}
       <footer className="border-t border-white/[0.06] py-8 px-6">
         <div className="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-text-muted">
-          <Link href="/" className="font-[family-name:var(--font-playfair)] text-base text-gold hover:opacity-80 transition-opacity">
-            Stampo<span className="text-text font-normal">mad</span>
+          <Link href="/" className="hover:opacity-80 transition-opacity" aria-label="Stampomad home">
+            <StampLogo size="sm" />
           </Link>
           <div>&copy; {new Date().getFullYear()} Stampomad. Stamp the world.</div>
         </div>
