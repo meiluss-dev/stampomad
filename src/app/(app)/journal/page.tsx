@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useStore } from '@/lib/store';
 import { fmtDate, countryNames } from '@/lib/countries';
@@ -19,6 +19,21 @@ export default function JournalPage() {
   const [selectedId, setSelectedId] = useState<number | null>(tripParam ? +tripParam : null);
   const [entryModalOpen, setEntryModalOpen] = useState(false);
   const [editingEntry, setEditingEntry] = useState<import('@/types').JournalEntry | null>(null);
+  const mainRef = useRef<HTMLDivElement>(null);
+
+  // On phones the list sits above the entries, so a tap would otherwise change
+  // something below the fold. Bring the entries into view (below the sticky navbar).
+  const selectTrip = (id: number) => {
+    setSelectedId(id);
+    requestAnimationFrame(() => {
+      const el = mainRef.current;
+      if (!el) return;
+      el.scrollTop = 0;
+      if (window.innerWidth >= 768) return; // side-by-side layout: already visible
+      const nav = document.querySelector('nav')?.getBoundingClientRect().height ?? 0;
+      window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - nav - 12, behavior: 'smooth' });
+    });
+  };
 
   useEffect(() => {
     if (tripParam) { setSelectedId(+tripParam); setActiveTab('trips'); }
@@ -84,7 +99,7 @@ export default function JournalPage() {
               [...trips].filter(t => !t.quickPin).sort((a, b) => (b.start || '').localeCompare(a.start || '')).map(t => (
                 <button
                   key={t.id}
-                  onClick={() => setSelectedId(t.id)}
+                  onClick={() => selectTrip(t.id)}
                   className={`w-full text-left p-2.5 px-3 rounded-[10px] mb-1.5 transition-all border-l-2 ${
                     selectedId === t.id
                       ? 'bg-gold/12 border-l-gold'
@@ -101,7 +116,7 @@ export default function JournalPage() {
           </div>
 
           {/* Main */}
-          <div className="bg-bg3 border border-white/[0.08] rounded-2xl p-6 max-h-[70vh] overflow-y-auto">
+          <div ref={mainRef} className="bg-bg3 border border-white/[0.08] rounded-2xl p-6 max-h-[70vh] overflow-y-auto">
             {!selectedTrip ? (
               <div className="text-center py-16">
                 <div className="text-5xl mb-4">📖</div>
