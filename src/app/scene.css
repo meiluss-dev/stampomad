@@ -206,3 +206,6 @@ html:not([data-theme="light"]):not([data-theme="colorful"]) .sky-scope {
 
 /* Never let a too-wide row make the whole page pan sideways on phones (clip keeps sticky headers working). */
 html, body { overflow-x: clip; }
+
+/* Footer divider sits on the footer's top edge, not in flow right above the logo. */
+footer.relative > .gradient-divider:first-child { position: absolute; top: 0; left: 0; right: 0; }

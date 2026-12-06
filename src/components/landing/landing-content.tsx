@@ -107,14 +107,14 @@ export function LandingContent({ isLoggedIn }: { isLoggedIn: boolean }) {
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-5">
             {FEATURES.map((f, i) => (
-              <div key={f.key} className="feature-card border border-white/[0.08] rounded-2xl p-6 group">
-                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-gold/20 to-teal/10 border border-gold/20 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 group-hover:from-gold/30 group-hover:to-teal/20 group-hover:shadow-[0_0_20px_rgba(201,169,110,0.2)] transition-all duration-400">
+              <div key={f.key} className="feature-card border border-white/[0.08] rounded-2xl p-4 md:p-6 group">
+                <div className="w-10 h-10 md:w-12 md:h-12 rounded-xl bg-gradient-to-br from-gold/20 to-teal/10 border border-gold/20 flex items-center justify-center text-xl md:text-2xl mb-3 md:mb-4 group-hover:scale-110 group-hover:from-gold/30 group-hover:to-teal/20 group-hover:shadow-[0_0_20px_rgba(201,169,110,0.2)] transition-all duration-400">
                   {f.icon}
                 </div>
-                <h3 className="font-medium text-[15px] mb-2">{t(`landing_feat_${f.key}`)}</h3>
-                <p className="text-sm text-text-muted leading-relaxed">{t(`landing_feat_${f.key}_desc`)}</p>
+                <h3 className="font-medium text-[14px] md:text-[15px] leading-snug mb-1.5 md:mb-2">{t(`landing_feat_${f.key}`)}</h3>
+                <p className="text-[12px] md:text-sm text-text-muted leading-relaxed">{t(`landing_feat_${f.key}_desc`)}</p>
               </div>
             ))}
           </div>
