@@ -106,7 +106,7 @@ export default function JournalPage() {
               <div className="text-center py-16">
                 <div className="text-5xl mb-4">📖</div>
                 <div className="font-[family-name:var(--font-playfair)] text-[22px] text-text mb-2">Select a trip</div>
-                <div className="text-sm text-text-muted">Choose a trip from the sidebar to view or add journal entries</div>
+                <div className="text-sm text-text-muted">Choose a trip from the list to view or add journal entries</div>
               </div>
             ) : (
               <>

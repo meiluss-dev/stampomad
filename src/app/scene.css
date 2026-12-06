@@ -212,3 +212,8 @@ footer.relative > .gradient-divider:first-child { position: absolute; top: 0; le
 
 /* Dialogs sit above the sticky navbar (z 100); select/tooltip popups (z 1001) stay above dialogs. */
 [data-slot="dialog-overlay"], [data-slot="dialog-content"] { z-index: 200; }
+
+/* Touch screens have no hover: show hover-revealed controls (edit/delete etc.) outright. */
+@media (hover: none) {
+  .opacity-0.group-hover\:opacity-100 { opacity: 1; }
+}
