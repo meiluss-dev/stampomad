@@ -6,8 +6,20 @@ import { ShareStatsCard } from '@/components/stats/share-card';
 import { useLang } from '@/components/language-provider';
 
 export default function StatsPage() {
-  const { trips, visitedCountries, homebase, livedPlaces, routes } = useStore();
+  const { trips, visitedCountries, homebase, livedPlaces, routes, loading } = useStore();
   const { t } = useLang();
+
+  // Without this the empty "add your first trip" state flashes while data loads.
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-20">
+        <div className="text-center">
+          <div className="text-4xl mb-3 animate-pulse">📊</div>
+          <div className="text-text-muted text-lg">{t('loading_travels')}</div>
+        </div>
+      </div>
+    );
+  }
 
   const real = trips.filter(t => !t.quickPin);
   const allCodes = new Set([...visitedCountries, ...real.map(t => t.code)]);
@@ -223,10 +235,13 @@ export default function StatsPage() {
               const maxCount = Math.max(...years.map(([, c]) => c));
               const pct = (count / maxCount) * 100;
               return (
-                <div key={year} className="flex-1 flex flex-col items-center gap-1">
+                <div key={year} className="flex-1 h-full flex flex-col items-center gap-1">
                   <span className="text-[11px] text-gold font-medium">{count}</span>
-                  <div className="w-full bg-gold/20 rounded-t-md relative" style={{ height: `${Math.max(pct, 8)}%` }}>
-                    <div className="absolute inset-0 bg-gold rounded-t-md" style={{ height: '100%', opacity: 0.7 }} />
+                  {/* Bar track fills the remaining height so the % bar height has something definite to resolve against. */}
+                  <div className="flex-1 w-full flex items-end" style={{ minHeight: 0 }}>
+                    <div className="w-full bg-gold/20 rounded-t-md relative" style={{ height: `${Math.max(pct, 8)}%` }}>
+                      <div className="absolute inset-0 bg-gold rounded-t-md" style={{ height: '100%', opacity: 0.7 }} />
+                    </div>
                   </div>
                   <span className="text-[10px] text-text-muted">{year}</span>
                 </div>
