@@ -6,7 +6,8 @@ export function MonthChart() {
   const { trips } = useStore();
   const counts = Array(12).fill(0);
   trips.forEach(t => {
-    if (t.start) {
+    // Quick pins are dated the day the country was pinned, not a trip — skip them like the other stats do.
+    if (t.start && !t.quickPin) {
       const m = new Date(t.start + 'T12:00').getMonth();
       counts[m]++;
     }
