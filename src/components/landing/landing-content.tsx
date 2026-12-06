@@ -6,6 +6,7 @@ import { RecentTrips } from '@/components/landing/recent-trips';
 import { Testimonials } from '@/components/landing/testimonials';
 import { StampLogo } from '@/components/stamp-logo';
 import { LandingNav } from '@/components/landing/landing-nav';
+import { HeroScene } from '@/components/landing/hero-scene';
 import { useLang } from '@/components/language-provider';
 
 const FEATURES = [
@@ -41,20 +42,16 @@ export function LandingContent({ isLoggedIn }: { isLoggedIn: boolean }) {
   const { t } = useLang();
 
   return (
-    <>
+    <div className="landing">
       <LandingNav isLoggedIn={isLoggedIn} />
 
       {/* Hero with Globe */}
-      <section className="relative overflow-hidden">
-        <div className="absolute inset-0 mesh-gradient" />
-        <div className="absolute inset-0 bg-gradient-to-b from-gold/[0.08] via-teal/[0.04] to-transparent" />
-        <div className="orb orb-gold w-[600px] h-[600px] top-[-100px] left-[-200px]" />
-        <div className="orb orb-teal w-[500px] h-[500px] top-[100px] right-[-150px]" />
-        <div className="orb orb-red w-[400px] h-[400px] bottom-[-100px] left-[30%]" />
-        <div className="max-w-6xl mx-auto px-6 pt-20 pb-8 md:pt-28 md:pb-12 relative">
+      <section className="relative overflow-hidden -mt-[57px] md:-mt-[73px]">
+        <HeroScene />
+        <div className="max-w-6xl mx-auto px-6 pt-[calc(57px+3rem)] md:pt-[calc(73px+5rem)] pb-[clamp(140px,22vh,260px)] relative z-10">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-4 items-center">
             <div className="text-center lg:text-left">
-              <div className="relative inline-flex items-center gap-2 bg-gold/10 border border-gold/25 rounded-full px-4 py-1.5 text-xs text-gold mb-8 overflow-hidden">
+              <div className="relative inline-flex items-center gap-2 bg-bg2/40 backdrop-blur-md border border-gold/25 rounded-full px-4 py-1.5 text-xs text-gold mb-8 overflow-hidden">
                 <div className="absolute inset-0 shimmer-border opacity-20 rounded-full" />
                 <span className="relative">&#10024;</span> <span className="relative">{t('landing_badge')}</span>
               </div>
@@ -69,7 +66,7 @@ export function LandingContent({ isLoggedIn }: { isLoggedIn: boolean }) {
               <div className="flex flex-col sm:flex-row items-center lg:items-start justify-center lg:justify-start gap-4">
                 <Link
                   href={isLoggedIn ? '/dashboard' : '/auth'}
-                  className="px-8 py-3.5 bg-gold text-bg rounded-xl text-base font-semibold glow-gold hover:-translate-y-0.5 transition-all duration-300"
+                  className="px-8 py-3.5 btn-sun rounded-xl text-base font-semibold hover:-translate-y-0.5 transition-all duration-300"
                 >
                   {isLoggedIn ? t('landing_go_dashboard') : t('landing_start_free')}
                 </Link>
@@ -81,11 +78,13 @@ export function LandingContent({ isLoggedIn }: { isLoggedIn: boolean }) {
                 </a>
               </div>
             </div>
-            <GlobeSection />
+            <div>
+              <GlobeSection />
+              <div className="text-center mt-3">
+                <span className="text-[11px] text-text-muted/70">{t('landing_drag_hint')}</span>
+              </div>
+            </div>
           </div>
-        </div>
-        <div className="text-center pb-8 md:pb-12">
-          <span className="text-[11px] text-text-muted/60">{t('landing_drag_hint')}</span>
         </div>
       </section>
 
@@ -170,14 +169,14 @@ export function LandingContent({ isLoggedIn }: { isLoggedIn: boolean }) {
           {isLoggedIn ? (
             <Link
               href="/dashboard"
-              className="inline-block px-10 py-4 bg-gold text-bg rounded-xl text-base font-semibold glow-gold hover:-translate-y-0.5 transition-all duration-300"
+              className="inline-block px-10 py-4 btn-sun rounded-xl text-base font-semibold hover:-translate-y-0.5 transition-all duration-300"
             >
               {t('landing_back_dashboard')}
             </Link>
           ) : (
             <Link
               href="/auth"
-              className="inline-block px-10 py-4 bg-gold text-bg rounded-xl text-base font-semibold glow-gold hover:-translate-y-0.5 transition-all duration-300"
+              className="inline-block px-10 py-4 btn-sun rounded-xl text-base font-semibold hover:-translate-y-0.5 transition-all duration-300"
             >
               {t('landing_cta_btn')}
             </Link>
@@ -228,6 +227,6 @@ export function LandingContent({ isLoggedIn }: { isLoggedIn: boolean }) {
           </div>
         </div>
       </footer>
-    </>
+    </div>
   );
 }

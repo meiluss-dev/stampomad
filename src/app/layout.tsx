@@ -52,7 +52,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${dmSans.variable} ${playfair.variable}`}>
+    <html suppressHydrationWarning lang="en" className={`${dmSans.variable} ${playfair.variable}`}>
       <head>
         <meta name="theme-color" content="#c9a96e" />
         <meta name="mobile-web-app-capable" content="yes" />

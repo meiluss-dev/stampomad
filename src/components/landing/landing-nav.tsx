@@ -4,6 +4,21 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { StampLogo } from '@/components/stamp-logo';
 import { useLang, LanguageModal } from '@/components/language-provider';
+import { useTheme } from '@/components/theme-provider';
+
+function ThemeToggle() {
+  const { setTheme } = useTheme();
+  return (
+    <button
+      onClick={() => setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light')}
+      aria-label="Toggle day and night"
+      className="w-9 h-9 rounded-full flex items-center justify-center text-text-muted hover:text-text bg-bg2/40 border border-white/[0.08] backdrop-blur-md cursor-pointer transition-colors"
+    >
+      <svg className="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg>
+      <svg className="theme-icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="4.2" fill="currentColor" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
+    </button>
+  );
+}
 
 export function LandingNav({ isLoggedIn }: { isLoggedIn: boolean }) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -12,7 +27,7 @@ export function LandingNav({ isLoggedIn }: { isLoggedIn: boolean }) {
 
   return (
     <>
-      <nav className="flex items-center justify-between px-4 sm:px-6 md:px-12 py-3 md:py-4 border-b border-white/[0.06] bg-bg/70 backdrop-blur-xl sticky top-0 z-50">
+      <nav className="flex items-center justify-between px-4 sm:px-6 md:px-12 py-3 md:py-4 border-b border-white/[0.06] bg-bg/40 backdrop-blur-xl sticky top-0 z-50">
         <Link href="/" className="shrink-0">
           <span className="hidden md:inline"><StampLogo size="md" /></span>
           <span className="md:hidden"><StampLogo size="sm" /></span>
@@ -20,6 +35,7 @@ export function LandingNav({ isLoggedIn }: { isLoggedIn: boolean }) {
 
         {/* Desktop links */}
         <div className="hidden md:flex items-center gap-3">
+          <ThemeToggle />
           <button
             onClick={() => setLangOpen(true)}
             className="px-3 py-2 text-sm text-text-muted hover:text-text transition-colors bg-transparent border-none cursor-pointer"
@@ -35,7 +51,7 @@ export function LandingNav({ isLoggedIn }: { isLoggedIn: boolean }) {
           {isLoggedIn ? (
             <Link
               href="/dashboard"
-              className="px-5 py-2.5 bg-gold text-bg rounded-xl text-sm font-semibold glow-gold hover:-translate-y-px transition-all duration-300"
+              className="px-5 py-2.5 btn-sun rounded-xl text-sm font-semibold hover:-translate-y-px transition-all duration-300"
             >
               {t('landing_go_dashboard')}
             </Link>
@@ -49,7 +65,7 @@ export function LandingNav({ isLoggedIn }: { isLoggedIn: boolean }) {
               </Link>
               <Link
                 href="/auth"
-                className="px-5 py-2.5 bg-gold text-bg rounded-xl text-sm font-semibold glow-gold hover:-translate-y-px transition-all duration-300"
+                className="px-5 py-2.5 btn-sun rounded-xl text-sm font-semibold hover:-translate-y-px transition-all duration-300"
               >
                 {t('landing_get_started')}
               </Link>
@@ -59,17 +75,18 @@ export function LandingNav({ isLoggedIn }: { isLoggedIn: boolean }) {
 
         {/* Mobile: CTA + burger */}
         <div className="flex md:hidden items-center gap-2">
+          <ThemeToggle />
           {isLoggedIn ? (
             <Link
               href="/dashboard"
-              className="px-3.5 py-2 bg-gold text-bg rounded-xl text-xs font-medium hover:opacity-90 transition-all"
+              className="px-3.5 py-2 btn-sun rounded-xl text-xs font-semibold transition-all"
             >
               {t('landing_dashboard')}
             </Link>
           ) : (
             <Link
               href="/auth"
-              className="px-3.5 py-2 bg-gold text-bg rounded-xl text-xs font-medium hover:opacity-90 transition-all"
+              className="px-3.5 py-2 btn-sun rounded-xl text-xs font-semibold transition-all"
             >
               {t('landing_get_started')}
             </Link>
