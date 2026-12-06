@@ -77,11 +77,6 @@ const faqs: FAQ[] = [
   // Account & Settings
   {
     category: 'Account & Settings',
-    q: 'Where do I set up my Mapbox token?',
-    a: 'Go to the user menu (your avatar) and click "API Keys". You can get a free Mapbox token at mapbox.com. This is needed for route maps and the interactive world map.',
-  },
-  {
-    category: 'Account & Settings',
     q: 'Is my data private?',
     a: 'By default, all your trips are private. Only trips you explicitly mark as "Public" are visible to others. Your journal entries on public trips are also visible.',
   },
