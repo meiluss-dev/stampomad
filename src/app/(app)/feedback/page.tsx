@@ -100,7 +100,7 @@ export default function FeedbackPage() {
                 onClick={() => setCategory(cat.value)}
                 className={`px-3.5 py-2 rounded-xl text-xs cursor-pointer border transition-colors ${
                   category === cat.value
-                    ? 'bg-gold/15 text-gold border-gold/30'
+                    ? 'bg-gold text-bg border-gold'
                     : 'bg-bg3 text-text-muted border-white/[0.08] hover:border-white/[0.15]'
                 }`}
               >
