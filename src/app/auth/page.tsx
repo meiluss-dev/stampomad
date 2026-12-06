@@ -55,9 +55,11 @@ export default function AuthPage() {
 
   return (
     <div className="fixed inset-0 bg-bg flex items-center justify-center overflow-hidden">
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-gold/[0.04] blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-[400px] h-[400px] rounded-full bg-teal/[0.03] blur-[100px] pointer-events-none" />
-      <div className="relative bg-bg2/80 backdrop-blur-xl border border-white/[0.1] rounded-3xl p-6 sm:p-12 w-full max-w-[420px] mx-4 sm:mx-0 text-center shadow-[0_8px_32px_rgba(0,0,0,0.4)]">
+      <div className="absolute inset-0 mesh-gradient" />
+      <div className="orb orb-gold w-[700px] h-[700px] top-[-200px] left-[-100px]" />
+      <div className="orb orb-teal w-[500px] h-[500px] bottom-[-150px] right-[-100px]" />
+      <div className="orb orb-red w-[300px] h-[300px] top-[60%] left-[60%]" />
+      <div className="relative bg-bg2/70 backdrop-blur-2xl border border-white/[0.12] rounded-3xl p-6 sm:p-12 w-full max-w-[420px] mx-4 sm:mx-0 text-center shadow-[0_16px_64px_rgba(0,0,0,0.5),0_0_0_1px_rgba(201,169,110,0.08)]">
         <h1 className="font-[family-name:var(--font-playfair)] text-[32px] text-gradient-gold mb-2">
           Stampo<span className="text-text font-normal" style={{ WebkitTextFillColor: 'var(--sm-text)' }}>mad</span>
         </h1>

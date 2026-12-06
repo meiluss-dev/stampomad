@@ -46,8 +46,11 @@ export function LandingContent({ isLoggedIn }: { isLoggedIn: boolean }) {
 
       {/* Hero with Globe */}
       <section className="relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-gold/[0.06] via-teal/[0.02] to-transparent" />
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[800px] rounded-full bg-gold/[0.03] blur-[120px] pointer-events-none" />
+        <div className="absolute inset-0 mesh-gradient" />
+        <div className="absolute inset-0 bg-gradient-to-b from-gold/[0.08] via-teal/[0.04] to-transparent" />
+        <div className="orb orb-gold w-[600px] h-[600px] top-[-100px] left-[-200px]" />
+        <div className="orb orb-teal w-[500px] h-[500px] top-[100px] right-[-150px]" />
+        <div className="orb orb-red w-[400px] h-[400px] bottom-[-100px] left-[30%]" />
         <div className="max-w-6xl mx-auto px-6 pt-20 pb-8 md:pt-28 md:pb-12 relative">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-4 items-center">
             <div className="text-center lg:text-left">
@@ -87,48 +90,56 @@ export function LandingContent({ isLoggedIn }: { isLoggedIn: boolean }) {
       </section>
 
       {/* Recent published trips */}
-      <section className="border-t border-white/[0.06]">
+      <section className="relative">
+        <div className="gradient-divider" />
         <RecentTrips />
       </section>
 
       {/* Features */}
-      <section id="features" className="max-w-5xl mx-auto px-6 py-20 md:py-32">
-        <div className="text-center mb-16">
-          <div className="text-xs text-text-muted uppercase tracking-[3px] mb-3">{t('landing_features_sub')}</div>
-          <h2 className="font-[family-name:var(--font-playfair)] text-3xl md:text-[2.5rem] leading-tight">
-            {t('landing_features_title_1')} <span className="text-gradient-gold">{t('landing_features_title_2')}</span>
-          </h2>
-        </div>
+      <section id="features" className="relative overflow-hidden">
+        <div className="absolute inset-0 mesh-gradient opacity-50" />
+        <div className="orb orb-teal w-[500px] h-[500px] top-[20%] left-[-100px]" />
+        <div className="orb orb-gold w-[400px] h-[400px] bottom-[10%] right-[-80px]" />
+        <div className="max-w-5xl mx-auto px-6 py-20 md:py-32 relative">
+          <div className="text-center mb-16">
+            <div className="text-xs text-teal uppercase tracking-[3px] mb-3 font-medium">{t('landing_features_sub')}</div>
+            <h2 className="font-[family-name:var(--font-playfair)] text-3xl md:text-[2.5rem] leading-tight">
+              {t('landing_features_title_1')} <span className="text-gradient-gold">{t('landing_features_title_2')}</span>
+            </h2>
+          </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
-          {FEATURES.map((f, i) => (
-            <div key={f.key} className="feature-card border border-white/[0.06] rounded-2xl p-6 group">
-              <div className="w-11 h-11 rounded-xl bg-gold/10 border border-gold/15 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 group-hover:bg-gold/15 transition-all duration-300">
-                {f.icon}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
+            {FEATURES.map((f, i) => (
+              <div key={f.key} className="feature-card border border-white/[0.08] rounded-2xl p-6 group">
+                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-gold/20 to-teal/10 border border-gold/20 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 group-hover:from-gold/30 group-hover:to-teal/20 group-hover:shadow-[0_0_20px_rgba(201,169,110,0.2)] transition-all duration-400">
+                  {f.icon}
+                </div>
+                <h3 className="font-medium text-[15px] mb-2">{t(`landing_feat_${f.key}`)}</h3>
+                <p className="text-sm text-text-muted leading-relaxed">{t(`landing_feat_${f.key}_desc`)}</p>
               </div>
-              <h3 className="font-medium text-[15px] mb-2">{t(`landing_feat_${f.key}`)}</h3>
-              <p className="text-sm text-text-muted leading-relaxed">{t(`landing_feat_${f.key}_desc`)}</p>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </section>
 
       {/* How it works */}
-      <section className="relative border-y border-white/[0.06] overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-gold/[0.03] via-transparent to-teal/[0.02]" />
+      <section className="relative overflow-hidden">
+        <div className="gradient-divider" />
+        <div className="absolute inset-0 bg-gradient-to-br from-gold/[0.06] via-bg/50 to-teal/[0.04]" />
+        <div className="orb orb-gold w-[500px] h-[500px] top-[-50px] right-[-100px]" />
         <div className="max-w-4xl mx-auto px-6 py-20 md:py-32 relative">
           <div className="text-center mb-16">
-            <div className="text-xs text-text-muted uppercase tracking-[3px] mb-3">{t('landing_steps_sub')}</div>
+            <div className="text-xs text-teal uppercase tracking-[3px] mb-3 font-medium">{t('landing_steps_sub')}</div>
             <h2 className="font-[family-name:var(--font-playfair)] text-3xl md:text-[2.5rem] leading-tight">
               {t('landing_steps_title_1')} <span className="text-gradient-gold">{t('landing_steps_title_2')}</span>
             </h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 relative">
-            <div className="hidden md:block absolute top-6 left-[calc(16.67%+24px)] right-[calc(16.67%+24px)] h-px bg-gradient-to-r from-gold/20 via-gold/40 to-gold/20" />
+            <div className="hidden md:block absolute top-6 left-[calc(16.67%+24px)] right-[calc(16.67%+24px)] h-px bg-gradient-to-r from-transparent via-gold/50 to-transparent" />
             {STEPS.map(s => (
               <div key={s.step} className="text-center step-card">
-                <div className="w-12 h-12 bg-gold/15 border border-gold/25 rounded-full flex items-center justify-center text-gold font-[family-name:var(--font-playfair)] text-xl mx-auto mb-5 relative shadow-[0_0_20px_rgba(201,169,110,0.15)]">
+                <div className="w-14 h-14 bg-gradient-to-br from-gold/25 to-gold/10 border border-gold/30 rounded-full flex items-center justify-center text-gold font-[family-name:var(--font-playfair)] text-xl mx-auto mb-5 relative step-pulse">
                   {s.step}
                 </div>
                 <h3 className="font-medium text-base mb-2">{t(`landing_${s.key}`)}</h3>
@@ -137,6 +148,7 @@ export function LandingContent({ isLoggedIn }: { isLoggedIn: boolean }) {
             ))}
           </div>
         </div>
+        <div className="gradient-divider" />
       </section>
 
       {/* Testimonials */}
@@ -144,7 +156,10 @@ export function LandingContent({ isLoggedIn }: { isLoggedIn: boolean }) {
 
       {/* CTA */}
       <section className="relative py-20 md:py-32 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-t from-gold/[0.04] via-transparent to-transparent" />
+        <div className="absolute inset-0 mesh-gradient" />
+        <div className="absolute inset-0 bg-gradient-to-t from-gold/[0.08] via-teal/[0.03] to-transparent" />
+        <div className="orb orb-gold w-[600px] h-[600px] top-[-200px] left-[20%]" />
+        <div className="orb orb-teal w-[400px] h-[400px] bottom-[-100px] right-[10%]" />
         <div className="max-w-3xl mx-auto px-6 text-center relative">
           <h2 className="font-[family-name:var(--font-playfair)] text-3xl md:text-5xl mb-5 tracking-[-0.02em]">
             {t('landing_cta_title_1')} <span className="text-gradient-gold">{t('landing_cta_title_2')}</span>?
@@ -171,7 +186,8 @@ export function LandingContent({ isLoggedIn }: { isLoggedIn: boolean }) {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-white/[0.06] py-12 md:py-16 px-6">
+      <footer className="relative py-12 md:py-16 px-6">
+        <div className="gradient-divider" />
         <div className="max-w-5xl mx-auto">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-12 mb-10">
             <div>

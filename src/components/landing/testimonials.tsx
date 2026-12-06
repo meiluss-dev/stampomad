@@ -40,10 +40,13 @@ export function Testimonials() {
   const avgRating = (reviews.reduce((s, r) => s + r.rating, 0) / reviews.length).toFixed(1);
 
   return (
-    <section className="border-t border-white/[0.06]">
-      <div className="max-w-5xl mx-auto px-6 py-20 md:py-32">
+    <section className="relative overflow-hidden">
+      <div className="gradient-divider" />
+      <div className="orb orb-gold w-[400px] h-[400px] top-[10%] right-[-80px]" />
+      <div className="orb orb-teal w-[300px] h-[300px] bottom-[20%] left-[-60px]" />
+      <div className="max-w-5xl mx-auto px-6 py-20 md:py-32 relative">
         <div className="text-center mb-14">
-          <div className="text-xs text-text-muted uppercase tracking-[3px] mb-3">{t('landing_testimonials_sub')}</div>
+          <div className="text-xs text-teal uppercase tracking-[3px] mb-3 font-medium">{t('landing_testimonials_sub')}</div>
           <h2 className="font-[family-name:var(--font-playfair)] text-3xl md:text-[2.5rem] leading-tight">
             {t('landing_testimonials_title')}
           </h2>
@@ -62,7 +65,7 @@ export function Testimonials() {
               <Stars count={review.rating} />
               <p className="text-sm text-text/80 mt-4 leading-relaxed italic">&ldquo;{review.comment}&rdquo;</p>
               <div className="flex items-center gap-3 mt-5 pt-4 border-t border-white/[0.06]">
-                <div className="w-9 h-9 rounded-full bg-gradient-to-br from-gold/30 to-gold/10 text-gold flex items-center justify-center text-sm font-semibold shrink-0">
+                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-gold/40 to-teal/15 text-gold flex items-center justify-center text-sm font-semibold shrink-0 shadow-[0_0_12px_rgba(201,169,110,0.2)]">
                   {review.reviewer_name.charAt(0).toUpperCase()}
                 </div>
                 <div>

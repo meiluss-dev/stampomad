@@ -290,62 +290,147 @@
 }
 .country.map-pulse { animation: mapPulse 2s ease-out; }
 
-/* Glow utility for gold CTA buttons */
-.glow-gold {
-  box-shadow: 0 0 20px rgba(201, 169, 110, 0.3), 0 4px 12px rgba(201, 169, 110, 0.15);
+/* ═══ Floating orb animations ═══ */
+@keyframes float {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(30px, -20px) scale(1.05); }
+  66% { transform: translate(-20px, 15px) scale(0.95); }
 }
-.glow-gold:hover {
-  box-shadow: 0 0 28px rgba(201, 169, 110, 0.4), 0 6px 16px rgba(201, 169, 110, 0.2);
+@keyframes floatSlow {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-40px, -30px) scale(1.1); }
+}
+@keyframes pulse-glow {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(80px);
+}
+.orb-gold {
+  background: radial-gradient(circle, rgba(201, 169, 110, 0.15) 0%, rgba(201, 169, 110, 0) 70%);
+  animation: float 8s ease-in-out infinite;
+}
+.orb-teal {
+  background: radial-gradient(circle, rgba(78, 205, 196, 0.12) 0%, rgba(78, 205, 196, 0) 70%);
+  animation: floatSlow 12s ease-in-out infinite;
+}
+.orb-red {
+  background: radial-gradient(circle, rgba(224, 92, 92, 0.08) 0%, rgba(224, 92, 92, 0) 70%);
+  animation: float 10s ease-in-out infinite reverse;
 }
 
-/* Feature card glass effect */
-.feature-card {
-  background: linear-gradient(135deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0.01) 100%);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+/* ═══ Glow utility for gold CTA buttons ═══ */
+.glow-gold {
+  box-shadow: 0 0 24px rgba(201, 169, 110, 0.4), 0 4px 16px rgba(201, 169, 110, 0.2);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
+.glow-gold:hover {
+  box-shadow: 0 0 40px rgba(201, 169, 110, 0.55), 0 8px 24px rgba(201, 169, 110, 0.3);
+  filter: brightness(1.1);
+}
+
+/* ═══ Feature card glass effect ═══ */
+.feature-card {
+  background: linear-gradient(135deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.02) 100%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+.feature-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(201, 169, 110, 0.06), transparent);
+  transition: left 0.6s ease;
+}
+.feature-card:hover::before {
+  left: 100%;
+}
 .feature-card:hover {
-  background: linear-gradient(135deg, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0.02) 100%);
-  transform: translateY(-2px);
-  box-shadow: 0 8px 32px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.1);
+  background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.03) 100%);
+  transform: translateY(-4px);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.4), 0 0 0 1px rgba(201, 169, 110, 0.15);
+  border-color: rgba(201, 169, 110, 0.2) !important;
 }
 [data-theme="light"] .feature-card {
   background: linear-gradient(135deg, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0.5) 100%) !important;
 }
 [data-theme="light"] .feature-card:hover {
   background: linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.7) 100%) !important;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.08), 0 0 0 1px rgba(0,0,0,0.06) !important;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.1), 0 0 0 1px rgba(0,0,0,0.08) !important;
 }
 
-/* Step card */
+/* ═══ Step card ═══ */
 .step-card {
-  transition: all 0.3s ease;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .step-card:hover {
-  transform: translateY(-4px);
+  transform: translateY(-6px);
 }
 
-/* Gradient text utility */
+/* ═══ Gradient text utilities ═══ */
 .text-gradient-gold {
-  background: linear-gradient(135deg, var(--sm-gold) 0%, var(--sm-gold-light) 100%);
+  background: linear-gradient(135deg, var(--sm-gold) 0%, var(--sm-gold-light) 50%, var(--sm-teal) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.text-gradient-teal {
+  background: linear-gradient(135deg, var(--sm-teal) 0%, var(--sm-teal-light) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
-/* Animated gradient border for hero badge */
+/* ═══ Animated gradient border for hero badge ═══ */
 @keyframes shimmer {
   0% { background-position: -200% center; }
   100% { background-position: 200% center; }
 }
 .shimmer-border {
-  background: linear-gradient(90deg, transparent 0%, var(--sm-gold) 50%, transparent 100%);
+  background: linear-gradient(90deg, transparent 0%, var(--sm-gold) 25%, var(--sm-teal) 50%, var(--sm-gold) 75%, transparent 100%);
   background-size: 200% 100%;
-  animation: shimmer 3s ease-in-out infinite;
+  animation: shimmer 2.5s ease-in-out infinite;
 }
 
-/* Stat card shine effect */
+/* ═══ Animated mesh gradient background ═══ */
+@keyframes meshMove {
+  0%, 100% { background-position: 0% 0%; }
+  25% { background-position: 100% 0%; }
+  50% { background-position: 100% 100%; }
+  75% { background-position: 0% 100%; }
+}
+.mesh-gradient {
+  background:
+    radial-gradient(ellipse at 20% 50%, rgba(201, 169, 110, 0.08) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 20%, rgba(78, 205, 196, 0.06) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 80%, rgba(224, 92, 92, 0.04) 0%, transparent 50%);
+  background-size: 200% 200%;
+  animation: meshMove 20s ease-in-out infinite;
+}
+
+/* ═══ Section divider with animated gradient ═══ */
+@keyframes gradientSlide {
+  0% { background-position: 0% center; }
+  100% { background-position: 200% center; }
+}
+.gradient-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--sm-gold), var(--sm-teal), var(--sm-gold), transparent);
+  background-size: 200% 100%;
+  animation: gradientSlide 4s linear infinite;
+}
+
+/* ═══ Stat card shine effect ═══ */
 @keyframes statShine {
   0% { left: -100%; }
   100% { left: 200%; }
@@ -357,20 +442,38 @@
   left: -100%;
   width: 50%;
   height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.03), transparent);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.06), transparent);
   transition: none;
 }
 .stat-shine:hover::after {
-  animation: statShine 0.8s ease-out;
+  animation: statShine 0.6s ease-out;
 }
 
-/* Testimonial card */
+/* ═══ Testimonial card ═══ */
 .testimonial-card {
-  transition: all 0.3s ease;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .testimonial-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+  transform: translateY(-4px);
+  box-shadow: 0 16px 48px rgba(0,0,0,0.4), 0 0 0 1px rgba(201, 169, 110, 0.1);
+}
+
+/* ═══ Fade-in on scroll ═══ */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in-up {
+  animation: fadeInUp 0.8s ease-out forwards;
+}
+
+/* ═══ Pulsing step number ═══ */
+@keyframes stepPulse {
+  0%, 100% { box-shadow: 0 0 20px rgba(201, 169, 110, 0.2); }
+  50% { box-shadow: 0 0 35px rgba(201, 169, 110, 0.4), 0 0 60px rgba(201, 169, 110, 0.1); }
+}
+.step-pulse {
+  animation: stepPulse 3s ease-in-out infinite;
 }
 
 /* Toast animation */
