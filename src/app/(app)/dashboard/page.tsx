@@ -51,7 +51,7 @@ export default function DashboardPage() {
             <div className="flex items-start gap-3">
               <span className="text-2xl">2️⃣</span>
               <div>
-                <div className="text-sm font-medium">Right-click the map</div>
+                <div className="text-sm font-medium">Tap &amp; hold (or right-click) the map</div>
                 <div className="text-xs text-text-muted mt-0.5">Pin countries you&apos;ve been to</div>
               </div>
             </div>

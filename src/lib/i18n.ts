@@ -132,7 +132,7 @@ export const UI_STRINGS: Record<string, string> = {
   landing_features_title_1: 'Your travel life,',
   landing_features_title_2: 'all in one place',
   landing_feat_map: 'Interactive World Map',
-  landing_feat_map_desc: "Pin countries you've visited with a right-click. See your progress fill up across continents with a beautiful colour-coded map.",
+  landing_feat_map_desc: "Pin countries you've visited with a tap & hold (or right-click on desktop). See your progress fill up across continents with a beautiful colour-coded map.",
   landing_feat_trips: 'Trip Logging',
   landing_feat_trips_desc: 'Record every trip with dates, cities, photos, and notes. Sort and filter by continent, year, or search by name.',
   landing_feat_group: 'Group Trips',
@@ -179,7 +179,7 @@ export const UI_STRINGS: Record<string, string> = {
   landing_step1: 'Sign up for free',
   landing_step1_desc: 'Create your account with Google or email. No credit card needed.',
   landing_step2: 'Pin your countries',
-  landing_step2_desc: "Right-click the world map to mark countries you've visited. Set your homebase.",
+  landing_step2_desc: "Tap & hold (or right-click) the world map to mark countries you've visited. Set your homebase.",
   landing_step3: 'Log your trips',
   landing_step3_desc: 'Add trip details, photos, journal entries, and route maps. Watch your stats grow.',
 
