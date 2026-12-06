@@ -590,8 +590,9 @@ html:not([data-theme="light"]):not([data-theme="colorful"]) .sky-scope {
   100% { opacity: 0; transform: translate(-340px, 140px) rotate(-22deg); }
 }
 .shooting-star { position: absolute; width: 140px; height: 1.5px; border-radius: 2px; background: linear-gradient(90deg, rgba(255,255,255,0.95), transparent); animation: shoot var(--d) ease-in var(--delay) infinite; opacity: 0; }
+.moon-wrap { position: absolute; top: 9%; left: 44%; width: 68px; height: 68px; }
 .moon {
-  position: absolute; width: 68px; height: 68px; border-radius: 50%;
+  position: absolute; inset: 0; width: 68px; height: 68px; border-radius: 50%;
   background:
     radial-gradient(circle at 62% 38%, rgba(140, 155, 185, 0.45) 0 7%, transparent 8%),
     radial-gradient(circle at 38% 64%, rgba(140, 155, 185, 0.4) 0 10%, transparent 11%),
@@ -599,14 +600,14 @@ html:not([data-theme="light"]):not([data-theme="colorful"]) .sky-scope {
     radial-gradient(circle at 35% 32%, #f6f8fc, #cfd8e7 62%, #9eabc3);
   box-shadow: 0 0 50px 8px rgba(191, 210, 240, 0.25), 0 0 160px 50px rgba(94, 142, 178, 0.14);
 }
-.moon-orbit { position: absolute; border-radius: 50%; border: 1px solid rgba(191, 200, 212, 0.07); }
+.moon-orbit { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); border-radius: 50%; border: 1px solid rgba(191, 200, 212, 0.07); }
 
 /* Day: sun, clouds, bubbles */
 @keyframes spin { to { transform: rotate(360deg); } }
-.sun { position: absolute; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, #fffdf0 0%, #fff1c2 22%, rgba(255, 228, 150, 0.45) 40%, rgba(255, 228, 150, 0) 70%); }
+.sun { position: absolute; top: -4%; right: 6%; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, #fffdf0 0%, #fff1c2 22%, rgba(255, 228, 150, 0.45) 40%, rgba(255, 228, 150, 0) 70%); }
 .sun-rays { position: absolute; inset: -60%; border-radius: 50%; opacity: 0.35; background: repeating-conic-gradient(rgba(255, 250, 225, 0.55) 0deg 4deg, transparent 4deg 18deg); mask: radial-gradient(circle, #000 20%, transparent 62%); -webkit-mask: radial-gradient(circle, #000 20%, transparent 62%); animation: spin 120s linear infinite; }
 @keyframes cloudDrift { from { transform: translateX(-35vw); } to { transform: translateX(135vw); } }
-.cloud { position: absolute; left: 0; animation: cloudDrift var(--d) linear var(--delay) infinite; filter: drop-shadow(0 10px 20px rgba(31, 99, 168, 0.08)); }
+.cloud { position: absolute; left: 0; width: calc(var(--w) * 1px); opacity: var(--op); animation: cloudDrift var(--d) linear var(--delay) infinite; filter: drop-shadow(0 10px 20px rgba(31, 99, 168, 0.08)); }
 @keyframes bubbleRise {
   0% { transform: translate(0, 0); opacity: 0; }
   10% { opacity: 0.9; }
@@ -673,3 +674,13 @@ html:not([data-theme="light"]):not([data-theme="colorful"]) .sky-scope {
 .scene.scene-fixed { position: fixed; z-index: -1; }
 .scene-fixed .scene-land { height: clamp(110px, 20vh, 220px); bottom: -3.5vw; opacity: 0.7; }
 .scene-fixed .scene-fade { display: none; }
+
+/* Phones: keep sun, moon, clouds and plane out of the headings */
+@media (max-width: 640px) {
+  .moon-wrap { top: 76px; left: auto; right: 6%; transform: scale(0.6); transform-origin: top right; }
+  .sun { width: 150px; height: 150px; top: -50px; right: -40px; }
+  .cloud { width: calc(var(--w) * 0.5px); opacity: calc(var(--op) * 0.55); }
+  .plane-track { top: 9%; }
+  .plane-bob { scale: 0.65; }
+  .plane-trail { width: 170px; }
+}

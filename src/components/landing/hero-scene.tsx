@@ -183,20 +183,21 @@ export function HeroScene({ fixed = false }: { fixed?: boolean }) {
         ))}
         <span className="shooting-star" style={{ top: '10%', left: '62%', '--d': '11s', '--delay': '2s' } as CSSProperties} />
         <span className="shooting-star" style={{ top: '22%', left: '30%', '--d': '17s', '--delay': '9s' } as CSSProperties} />
-        <div className="moon-orbit" style={{ width: 520, height: 520, top: 'calc(9% + 34px - 260px)', left: 'calc(44% + 34px - 260px)' }} />
-        <div className="moon-orbit" style={{ width: 300, height: 300, top: 'calc(9% + 34px - 150px)', left: 'calc(44% + 34px - 150px)' }} />
-        <div className="moon" style={{ top: '9%', left: '44%' }} />
+        <div className="moon-wrap">
+          <div className="moon-orbit" style={{ width: 520, height: 520 }} />
+          <div className="moon-orbit" style={{ width: 300, height: 300 }} />
+          <div className="moon" />
+        </div>
       </div>
 
       <div className="scene-day">
-        <div className="sun" style={{ top: '-4%', right: '6%' }}><div className="sun-rays" /></div>
+        <div className="sun"><div className="sun-rays" /></div>
         {CLOUDS.map((c, i) => (
           <svg
             key={i}
             className="cloud"
             viewBox="0 0 160 60"
-            width={c.w}
-            style={{ top: c.top, opacity: c.op, '--d': `${c.d}s`, '--delay': `${c.delay}s` } as CSSProperties}
+            style={{ top: c.top, '--w': c.w, '--op': c.op, '--d': `${c.d}s`, '--delay': `${c.delay}s` } as CSSProperties}
           >
             <path fill="#fff" d="M18,52 C4,52 2,36 14,32 C12,18 30,12 40,20 C46,4 74,2 82,18 C92,8 114,12 114,28 C130,24 146,34 140,46 C138,52 132,52 128,52 Z" />
           </svg>
