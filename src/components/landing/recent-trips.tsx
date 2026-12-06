@@ -156,7 +156,9 @@ function TripCard({ trip }: { trip: PublicTrip }) {
 export function RecentTrips() {
   const { t } = useLang();
   const [trips, setTrips] = useState<PublicTrip[]>([]);
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const [query, setQuery] = useState('');
+  const [results, setResults] = useState<PublicTrip[] | null>(null);
+  const [searching, setSearching] = useState(false);
 
   useEffect(() => {
     fetch('/api/public-stats')
@@ -167,24 +169,70 @@ export function RecentTrips() {
       .catch(() => {});
   }, []);
 
+  // Debounced search of all public trips (country, year, traveler, city, trip name).
+  useEffect(() => {
+    const q = query.trim();
+    if (!q) { setResults(null); setSearching(false); return; }
+    setSearching(true);
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => {
+      fetch(`/api/public-trips?q=${encodeURIComponent(q)}`, { signal: ctrl.signal })
+        .then(r => r.json())
+        .then(data => { setResults(data.trips || []); setSearching(false); })
+        .catch(() => {});
+    }, 300);
+    return () => { clearTimeout(timer); ctrl.abort(); };
+  }, [query]);
+
   if (trips.length === 0) return null;
+
+  const shown = results ?? trips;
 
   return (
     <section className="py-16 md:py-24 overflow-hidden">
       <div className="max-w-6xl mx-auto px-6">
-        <div className="text-center mb-10">
+        <div className="text-center mb-8">
           <div className="text-xs text-text-muted uppercase tracking-[3px] mb-3">{t('landing_from_travelers')}</div>
           <h2 className="font-[family-name:var(--font-playfair)] text-3xl md:text-4xl">
             {t('landing_recent_adventures')}
           </h2>
         </div>
 
-        {/* Scrollable on mobile, grid on desktop */}
-        <div
-          ref={scrollRef}
-          className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-5"
-        >
-          {trips.map(trip => (
+        {/* Search public trips */}
+        <div className="max-w-md mx-auto relative mb-8">
+          <input
+            type="text"
+            enterKeyHint="search"
+            value={query}
+            onChange={e => setQuery(e.target.value)}
+            placeholder="Search by country, year, traveler, city..."
+            aria-label="Search public trips"
+            className="w-full bg-bg2 border border-white/[0.08] rounded-xl px-4 py-3 pl-10 text-sm placeholder-text-muted/60 focus:outline-none focus:border-gold/40 transition-colors"
+            style={{ backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)', background: 'color-mix(in srgb, var(--sm-bg2) 60%, transparent)' }}
+          />
+          <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          {query && (
+            <button
+              onClick={() => setQuery('')}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-text-muted hover:text-text text-xs cursor-pointer"
+            >
+              Clear
+            </button>
+          )}
+        </div>
+
+        {query.trim() !== '' && (
+          <div className="text-center text-[12px] text-text-muted mb-5">
+            {searching || results === null ? 'Searching...' : results.length === 0
+              ? `No public trips match "${query.trim()}"`
+              : `${results.length}${results.length >= 24 ? '+' : ''} trip${results.length === 1 ? '' : 's'} · newest first`}
+          </div>
+        )}
+
+        <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-5">
+          {shown.map(trip => (
             <TripCard key={trip.id} trip={trip} />
           ))}
         </div>

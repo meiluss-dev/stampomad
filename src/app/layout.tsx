@@ -62,7 +62,8 @@ export default function RootLayout({
         <script src="https://cdn.jsdelivr.net/npm/topojson-client@3" defer />
         <script dangerouslySetInnerHTML={{ __html: `if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js')})}` }} />
       </head>
-      <body className="sky-scope">
+      {/* Extensions (e.g. Grammarly) inject attributes on <body> before hydration. */}
+      <body className="sky-scope" suppressHydrationWarning>
         <SceneBackdrop />
         <ThemeProvider><LangProvider>{children}</LangProvider></ThemeProvider>
       </body>

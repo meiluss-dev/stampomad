@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import { hydratePublicTrips, PUBLIC_TRIP_COLUMNS, type PublicTripRow } from '@/lib/public-trips';
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -40,65 +41,16 @@ export async function GET() {
   // Unique countries visited by anyone
   const visitedCodes = Object.keys(countryCounts);
 
-  // Get recent published trips with user profile info
+  // Recent published trips, newest trip date first (not newest-published, which surfaced old trips).
   const { data: publishedTrips } = await supabase
     .from('trips')
-    .select('id, name, code, continent, emoji, start_date, end_date, days, cities, user_id, cover_url, rating')
+    .select(PUBLIC_TRIP_COLUMNS)
     .eq('published', true)
     .eq('quick_pin', false)
-    .order('created_at', { ascending: false })
+    .order('start_date', { ascending: false, nullsFirst: false })
     .limit(8);
 
-  // Get profile info for these trip owners
-  const ownerIds = [...new Set((publishedTrips || []).map(t => t.user_id))];
-  const { data: profiles } = ownerIds.length > 0
-    ? await supabase
-        .from('user_profiles')
-        .select('user_id, username, display_name, avatar_url')
-        .in('user_id', ownerIds)
-    : { data: [] };
-
-  const profileMap = new Map((profiles || []).map(p => [p.user_id, p]));
-
-  // Fetch first photo URL for each published trip
-  const tripIds = (publishedTrips || []).map(t => t.id);
-  const { data: photoRows } = tripIds.length > 0
-    ? await supabase
-        .from('trip_photos')
-        .select('trip_id, photo_url')
-        .in('trip_id', tripIds)
-        .not('photo_url', 'is', null)
-    : { data: [] };
-
-  const photoMap = new Map<number, string[]>();
-  for (const p of (photoRows || [])) {
-    if (p.photo_url) {
-      const arr = photoMap.get(p.trip_id) || [];
-      arr.push(p.photo_url);
-      photoMap.set(p.trip_id, arr);
-    }
-  }
-
-  const recentTrips = (publishedTrips || []).map(t => {
-    const profile = profileMap.get(t.user_id);
-    return {
-      id: t.id,
-      name: t.name,
-      code: t.code,
-      continent: t.continent,
-      emoji: t.emoji || '✈️',
-      start: t.start_date,
-      end: t.end_date,
-      days: t.days || 0,
-      cities: t.cities || '',
-      username: profile?.username || null,
-      displayName: profile?.display_name || null,
-      avatarUrl: profile?.avatar_url || null,
-      photos: photoMap.get(t.id) || [],
-      coverPhoto: (photoMap.get(t.id) || [])[0] || t.cover_url || null,
-      rating: t.rating || 0,
-    };
-  });
+  const recentTrips = await hydratePublicTrips(supabase, (publishedTrips || []) as PublicTripRow[]);
 
   const result = {
     visitedCodes,
