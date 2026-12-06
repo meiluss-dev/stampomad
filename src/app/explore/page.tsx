@@ -313,7 +313,7 @@ export default function ExplorePage() {
           <div className="max-w-md mx-auto relative">
             <input
               type="text"
-              placeholder="Search trips, countries, cities..."
+              placeholder="Search by country, year, traveler, city..."
               value={searchInput}
               onChange={e => setSearchInput(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && handleSearch()}
@@ -336,7 +336,7 @@ export default function ExplorePage() {
 
       {/* Tabs */}
       <div className="max-w-6xl mx-auto px-6">
-        <div className="flex gap-1 border-b border-white/[0.06] mt-6">
+        <div className="flex gap-1 border-b border-white/[0.06] mt-6 overflow-x-auto no-scrollbar">
           {([
             { key: 'trips' as const, label: '✈️ Trip Feed', count: data?.total },
             { key: 'map' as const, label: '🗺️ Community Map' },
@@ -346,7 +346,7 @@ export default function ExplorePage() {
             <button
               key={t.key}
               onClick={() => setTab(t.key)}
-              className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
+              className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap shrink-0 ${
                 tab === t.key
                   ? 'border-gold text-gold'
                   : 'border-transparent text-text-muted hover:text-text'
@@ -369,7 +369,7 @@ export default function ExplorePage() {
             {/* Filters */}
             <div className="flex flex-wrap items-center gap-3 mb-6">
               {/* Continent filter */}
-              <div className="flex gap-1.5 overflow-x-auto scrollbar-hide">
+              <div className="flex gap-1.5 overflow-x-auto scrollbar-hide no-scrollbar" style={{ maxWidth: '100%' }}>
                 {CONTINENTS.map(c => (
                   <button
                     key={c}

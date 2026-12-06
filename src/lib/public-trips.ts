@@ -65,28 +65,18 @@ export async function hydratePublicTrips(supabase: SupabaseClient, rows: PublicT
 const CONTINENTS = ['Europe', 'Asia', 'Africa', 'Americas', 'Oceania'];
 
 /**
- * Search published trips. Free text matches trip name, cities, country (name or code),
- * continent and traveler (username / display name); a 4-digit token filters by year.
- * Results are newest trip first.
+ * Parse a free-text trip search. Text matches trip name, cities, country (name or code),
+ * continent and traveler (username / display name); a 4-digit token is a year.
+ * Returns a year range and a PostgREST or() clause to apply to a `trips` query.
  */
-export async function searchPublicTrips(supabase: SupabaseClient, raw: string, limit = 24) {
+export async function tripSearchFilter(supabase: SupabaseClient, raw: string) {
   // Strip characters that would break PostgREST's or() filter syntax.
   const cleaned = raw.replace(/[,()%*"'\\]/g, ' ').trim();
   const tokens = cleaned.split(/\s+/).filter(Boolean);
   const years = tokens.filter(t => /^(19|20)\d{2}$/.test(t));
   const text = tokens.filter(t => !years.includes(t)).join(' ');
 
-  let query = supabase
-    .from('trips')
-    .select(PUBLIC_TRIP_COLUMNS)
-    .eq('published', true)
-    .eq('quick_pin', false);
-
-  if (years.length) {
-    const y = years[0];
-    query = query.gte('start_date', `${y}-01-01`).lte('start_date', `${y}-12-31`);
-  }
-
+  let or: string | null = null;
   if (text) {
     const lower = text.toLowerCase();
     const codes = Object.entries(countryNames)
@@ -105,8 +95,23 @@ export async function searchPublicTrips(supabase: SupabaseClient, raw: string, l
     if (codes.length) ors.push(`code.in.(${codes.join(',')})`);
     if (continents.length) ors.push(`continent.in.(${continents.join(',')})`);
     if (userIds.length) ors.push(`user_id.in.(${userIds.join(',')})`);
-    query = query.or(ors.join(','));
+    or = ors.join(',');
   }
+
+  const year = years[0] || null;
+  return { or, from: year ? `${year}-01-01` : null, to: year ? `${year}-12-31` : null };
+}
+
+/** Search published trips, newest trip first. */
+export async function searchPublicTrips(supabase: SupabaseClient, raw: string, limit = 24) {
+  const f = await tripSearchFilter(supabase, raw);
+  let query = supabase
+    .from('trips')
+    .select(PUBLIC_TRIP_COLUMNS)
+    .eq('published', true)
+    .eq('quick_pin', false);
+  if (f.from && f.to) query = query.gte('start_date', f.from).lte('start_date', f.to);
+  if (f.or) query = query.or(f.or);
 
   const { data } = await query
     .order('start_date', { ascending: false, nullsFirst: false })

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import { tripSearchFilter } from '@/lib/public-trips';
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -35,7 +36,10 @@ export async function GET(req: NextRequest) {
     query = query.eq('continent', continent);
   }
   if (search) {
-    query = query.or(`name.ilike.%${search}%,cities.ilike.%${search}%,code.ilike.%${search}%`);
+    // Country name, year, traveler, city, trip name or continent.
+    const f = await tripSearchFilter(supabase, search);
+    if (f.from && f.to) query = query.gte('start_date', f.from).lte('start_date', f.to);
+    if (f.or) query = query.or(f.or);
   }
 
   // Sort
@@ -44,7 +48,8 @@ export async function GET(req: NextRequest) {
   } else if (sort === 'popular') {
     query = query.order('created_at', { ascending: false }); // fallback, could use views later
   } else {
-    query = query.order('created_at', { ascending: false });
+    // "Most recent" = newest trip first, not most recently published.
+    query = query.order('start_date', { ascending: false, nullsFirst: false });
   }
 
   query = query.range((page - 1) * limit, page * limit - 1);
