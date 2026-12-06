@@ -155,6 +155,8 @@ export function HeroScene({ fixed = false }: { fixed?: boolean }) {
       mx += (target - mx) * 0.1;
       el.style.setProperty('--mx', mx.toFixed(3));
       if (!fixed) el.style.setProperty('--sy', Math.min(window.scrollY, 1000).toFixed(0));
+      // App pages: once content scrolls over the sky, quiet the sun/moon so they don't sit behind text.
+      else el.toggleAttribute('data-scrolled', window.scrollY > 80);
       if (Math.abs(target - mx) > 0.002) raf = requestAnimationFrame(tick);
     };
     const schedule = () => { if (!raf) raf = requestAnimationFrame(tick); };

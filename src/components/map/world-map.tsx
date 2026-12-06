@@ -377,7 +377,8 @@ export function WorldMap() {
       <svg
         ref={svgRef}
         viewBox="0 0 960 500"
-        className="w-full h-auto block rounded-[10px] bg-[#0d1929] cursor-grab active:cursor-grabbing"
+        className="w-full h-auto block rounded-[10px] cursor-grab active:cursor-grabbing"
+        style={{ background: 'var(--map-ocean, #0d1929)' }}
       >
         <text x="480" y="255" textAnchor="middle" fill="#7a8aa0" fontSize="14">Loading map data...</text>
       </svg>
@@ -403,7 +404,7 @@ export function WorldMap() {
           <div className="w-3 h-3 rounded-sm bg-stamp-blue opacity-55" /> {t('map_legend_wishlist')}
         </div>
         <div className="flex items-center gap-1.5 text-[11px] text-text-muted">
-          <div className="w-3 h-3 rounded-sm bg-[#1c2d47]" /> {t('map_legend_unexplored')}
+          <div className="w-3 h-3 rounded-sm" style={{ background: 'var(--map-land, #1c2d47)' }} /> {t('map_legend_unexplored')}
         </div>
       </div>
 

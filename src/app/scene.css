@@ -159,6 +159,8 @@ html:not([data-theme="light"]):not([data-theme="colorful"]) .sky-scope {
 .scene.scene-fixed { position: fixed; z-index: -1; }
 .scene-fixed .scene-land { height: clamp(110px, 20vh, 220px); bottom: -3.5vw; opacity: 0.7; }
 .scene-fixed .scene-fade { display: none; }
+.scene-fixed :is(.moon-wrap, .sun, .plane-track) { transition: opacity 0.6s ease; }
+.scene-fixed[data-scrolled] :is(.moon-wrap, .sun, .plane-track) { opacity: 0.18; }
 
 /* Phones: keep sun, moon, clouds and plane out of the headings */
 @media (max-width: 640px) {
@@ -192,3 +194,12 @@ html:not([data-theme="light"]):not([data-theme="colorful"]) .sky-scope {
 .sky-scope :is(div, a, li):is(.bg-bg3, .bg-bg4):is(.rounded-lg, .rounded-xl):not(.border) {
   background-color: color-mix(in srgb, var(--sm-bg4) 45%, transparent) !important;
 }
+
+/* D3 world map by day: sea-blue ocean, slate land instead of the night navy */
+[data-theme="light"] .sky-scope { --map-ocean: #d3e9f8; --map-land: #a7c0d8; }
+[data-theme="light"] .sky-scope .country:not(.visited, .homebase, .lived-in, .transit, .wishlist) { fill: var(--map-land); }
+[data-theme="light"] .sky-scope .country:not(.visited, .homebase, .lived-in, .transit, .wishlist):hover { fill: var(--sm-stamp-blue); }
+[data-theme="light"] .sky-scope .country { stroke: #f4f9fe; }
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
