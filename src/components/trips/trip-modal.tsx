@@ -509,8 +509,13 @@ export function TripModal({ open, onOpenChange, trip }: { open: boolean; onOpenC
                 </div>
                 <button
                   type="button"
+                  role="switch"
+                  aria-checked={published}
+                  aria-label="Publish to Explore"
                   onClick={() => setPublished(!published)}
-                  className={`relative w-11 h-6 rounded-full transition-colors ${published ? 'bg-gold' : 'bg-white/[0.1]'}`}
+                  className={`relative w-11 h-6 rounded-full transition-colors ${published ? 'bg-gold' : ''}`}
+                  // Off track: a muted grey that shows on light cards too (white/10 vanished there).
+                  style={published ? undefined : { background: 'color-mix(in srgb, var(--sm-text-muted, #7a8aa0) 45%, transparent)' }}
                 >
                   <div className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${published ? 'translate-x-[22px]' : 'translate-x-0.5'}`} />
                 </button>

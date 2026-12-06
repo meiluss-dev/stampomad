@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useLang } from '@/components/language-provider';
 import { ShareProfileButton } from '@/components/public/share-profile-button';
 import { ProfileTripCard } from '@/components/public/profile-trip-card';
+import { StampLogo } from '@/components/stamp-logo';
 
 interface ProfileData {
   username: string;
@@ -43,10 +44,10 @@ export function ProfileContent({ profile, trips, stats, routes, photos }: Props)
   return (
     <>
       {/* Nav */}
-      <nav className="border-b border-white/[0.08] bg-bg/95 backdrop-blur-[10px]">
+      <nav className="border-b border-white/[0.08] bg-bg/40 backdrop-blur-xl">
         <div className="max-w-[900px] mx-auto px-6 py-3 flex items-center gap-4">
-          <Link href="/" className="font-[family-name:var(--font-playfair)] text-lg text-gold hover:text-text transition-colors">
-            Stampo<span className="text-text">mad</span>
+          <Link href="/" className="hover:opacity-80 transition-opacity" aria-label="Stampomad home">
+            <StampLogo size="sm" />
           </Link>
           <Link href="/explore" className="text-sm text-text-muted hover:text-gold transition-colors">
             {t('profile_explore')}
