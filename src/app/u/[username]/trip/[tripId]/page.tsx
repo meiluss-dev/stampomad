@@ -89,7 +89,7 @@ export default async function PublicTripPage({ params }: Props) {
   const displayName = profile.displayName || profile.username;
 
   return (
-    <div className="min-h-screen bg-bg text-text">
+    <div className="min-h-screen text-text">
       <TripJsonLd data={{
         name: trip.name,
         description: `${trip.emoji} ${trip.name} · ${fmtDate(trip.start)} – ${trip.end ? fmtDate(trip.end) : 'Ongoing'} · ${trip.days} days in ${countryNames[trip.code.toUpperCase()] || trip.code}`,

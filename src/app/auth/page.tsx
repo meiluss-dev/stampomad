@@ -54,12 +54,8 @@ export default function AuthPage() {
   }
 
   return (
-    <div className="fixed inset-0 bg-bg flex items-center justify-center overflow-hidden">
-      <div className="absolute inset-0 mesh-gradient" />
-      <div className="orb orb-gold w-[700px] h-[700px] top-[-200px] left-[-100px]" />
-      <div className="orb orb-teal w-[500px] h-[500px] bottom-[-150px] right-[-100px]" />
-      <div className="orb orb-red w-[300px] h-[300px] top-[60%] left-[60%]" />
-      <div className="relative bg-bg2/70 backdrop-blur-2xl border border-white/[0.12] rounded-3xl p-6 sm:p-12 w-full max-w-[420px] mx-4 sm:mx-0 text-center shadow-[0_16px_64px_rgba(0,0,0,0.5),0_0_0_1px_rgba(201,169,110,0.08)]">
+    <div className="fixed inset-0 flex items-center justify-center overflow-hidden">
+      <div className="relative bg-bg2/60 backdrop-blur-2xl border border-white/[0.12] rounded-3xl p-6 sm:p-12 w-full max-w-[420px] mx-4 sm:mx-0 text-center shadow-[0_16px_64px_rgba(0,0,0,0.5),0_0_0_1px_rgba(201,169,110,0.08)]">
         <h1 className="font-[family-name:var(--font-playfair)] text-[32px] text-gradient-gold mb-2">
           Stampo<span className="text-text font-normal" style={{ WebkitTextFillColor: 'var(--sm-text)' }}>mad</span>
         </h1>
@@ -103,7 +99,7 @@ export default function AuthPage() {
               value={password} onChange={e => setPassword(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && signInWithEmail()}
             />
-            <button onClick={signInWithEmail} className="w-full bg-gold text-bg rounded-xl py-3 text-sm font-semibold cursor-pointer glow-gold hover:-translate-y-px transition-all duration-300">
+            <button onClick={signInWithEmail} className="w-full btn-sun rounded-xl py-3 text-sm font-semibold cursor-pointer hover:-translate-y-px transition-all duration-300">
               Sign in
             </button>
             <p className="text-sm text-text-muted mt-5">
@@ -129,7 +125,7 @@ export default function AuthPage() {
               value={password} onChange={e => setPassword(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && signUpWithEmail()}
             />
-            <button onClick={signUpWithEmail} className="w-full bg-gold text-bg rounded-xl py-3 text-sm font-semibold cursor-pointer glow-gold hover:-translate-y-px transition-all duration-300">
+            <button onClick={signUpWithEmail} className="w-full btn-sun rounded-xl py-3 text-sm font-semibold cursor-pointer hover:-translate-y-px transition-all duration-300">
               Create account
             </button>
             <p className="text-sm text-text-muted mt-5">

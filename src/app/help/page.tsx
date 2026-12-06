@@ -112,7 +112,7 @@ export default function HelpPage() {
     : faqs;
 
   return (
-    <div className={hasNavbar ? '' : 'min-h-screen bg-bg text-text'}>
+    <div className={hasNavbar ? '' : 'min-h-screen text-text'}>
       {/* Header — only shown for logged-out visitors */}
       <FAQJsonLd items={faqs.map(f => ({ question: f.q, answer: f.a }))} />
       <BreadcrumbJsonLd items={[

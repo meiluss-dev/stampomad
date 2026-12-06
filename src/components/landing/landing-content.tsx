@@ -42,7 +42,7 @@ export function LandingContent({ isLoggedIn }: { isLoggedIn: boolean }) {
   const { t } = useLang();
 
   return (
-    <div className="landing">
+    <div>
       <LandingNav isLoggedIn={isLoggedIn} />
 
       {/* Hero with Globe */}

@@ -270,9 +270,9 @@ export default function ExplorePage() {
   };
 
   return (
-    <div className="min-h-screen bg-bg text-text">
+    <div className="min-h-screen text-text">
       {/* Nav */}
-      <nav className="flex items-center justify-between px-6 md:px-12 py-5 border-b border-white/[0.08] bg-bg/80 backdrop-blur-md sticky top-0 z-50">
+      <nav className="flex items-center justify-between px-6 md:px-12 py-5 border-b border-white/[0.08] bg-bg/60 backdrop-blur-xl sticky top-0 z-50">
         <Link href="/" className="font-[family-name:var(--font-playfair)] text-[22px] text-gold tracking-wide hover:opacity-80 transition-opacity">
           Stampo<span className="text-text font-normal">mad</span>
         </Link>

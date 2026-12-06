@@ -55,7 +55,7 @@ export default function OfflinePage() {
   }, [online]);
 
   return (
-    <div className="min-h-screen bg-bg text-text">
+    <div className="min-h-screen text-text">
       {/* Header */}
       <div className="border-b border-white/[0.06] px-4 sm:px-8 py-4">
         <div className="max-w-[1200px] mx-auto flex items-center justify-between">

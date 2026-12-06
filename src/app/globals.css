@@ -515,7 +515,7 @@
 /* ═══════════════════════════════════════════════════════════
    Landing scene — day (light) / night (dark) backdrops
    ═══════════════════════════════════════════════════════════ */
-.landing {
+.sky-scope {
   --page-bg: #040814;
   --sky-top: #020306; --sky-mid: #081430; --sky-low: #24396a;
   --sky-glow: rgba(110, 160, 210, 0.35);
@@ -528,10 +528,13 @@
   --g-grat: rgba(100, 180, 255, 0.07); --g-rim: rgba(100, 180, 255, 0.15);
   --g-sheen: rgba(255, 255, 255, 0.07); --g-shade: rgba(0, 0, 0, 0.45); --g-halo: rgba(78, 160, 230, 0.18);
   --orbit: rgba(191, 200, 212, 0.16); --orbit-text: rgba(232, 237, 245, 0.8);
-  --sm-bg: #040814; --sm-bg2: #0b1324; --sm-bg3: #121c33; --sm-bg4: #1b2742;
   background: var(--page-bg);
 }
-[data-theme="light"] .landing {
+html:not([data-theme="light"]):not([data-theme="colorful"]) .sky-scope {
+  --sm-bg: #040814; --sm-bg2: #0b1324; --sm-bg3: #121c33; --sm-bg4: #1b2742;
+}
+[data-theme="colorful"] .sky-scope { --page-bg: #0f0a1a; }
+[data-theme="light"] .sky-scope {
   --page-bg: #eef6fd;
   --sky-top: #d6ebfc; --sky-mid: #9fd0f7; --sky-low: #e4f3fe;
   --sky-glow: rgba(255, 244, 214, 0.6);
@@ -548,7 +551,7 @@
   --sm-bg: #eef6fd; --sm-bg2: #ffffff; --sm-bg3: #dfeefa; --sm-bg4: #c9e0f4;
   --sm-text: #0c1a33; --sm-text-muted: #4f627e; --sm-border: rgba(12, 26, 51, 0.1);
 }
-[data-theme="light"] .landing .text-gradient-gold {
+[data-theme="light"] .sky-scope .text-gradient-gold {
   background-image: linear-gradient(135deg, #0d3f86 0%, #1f78c8 55%, #2aa7d8 100%);
 }
 
@@ -630,7 +633,7 @@
 
 /* Landscape silhouettes */
 .scene-land { position: absolute; left: 0; right: 0; bottom: 0; height: clamp(170px, 30vh, 330px); }
-.scene-land svg { width: 100%; height: 100%; display: block; }
+.scene-land svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .scene-land g { transition: fill 0.8s ease; }
 @keyframes sway { 0%, 100% { transform: rotate(-1.6deg); } 50% { transform: rotate(1.6deg); } }
 @keyframes fronds { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(4deg); } }
@@ -665,3 +668,8 @@
 .theme-icon-moon { display: none; }
 [data-theme="light"] .theme-icon-sun { display: none; }
 [data-theme="light"] .theme-icon-moon { display: block; }
+
+/* Fixed site-wide backdrop: same scene, quieter horizon, no scroll parallax */
+.scene.scene-fixed { position: fixed; z-index: -1; }
+.scene-fixed .scene-land { height: clamp(110px, 20vh, 220px); bottom: -3.5vw; opacity: 0.7; }
+.scene-fixed .scene-fade { display: none; }

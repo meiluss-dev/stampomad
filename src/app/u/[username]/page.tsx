@@ -70,7 +70,7 @@ export default async function PublicProfilePage({ params }: Props) {
   ]);
 
   return (
-    <div className="min-h-screen bg-bg text-text">
+    <div className="min-h-screen text-text">
       <PersonJsonLd data={{
         name: profile.displayName || profile.username,
         url: `https://www.stampomad.com/u/${username}`,

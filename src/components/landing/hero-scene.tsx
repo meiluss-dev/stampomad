@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, type CSSProperties } from 'react';
+import { usePathname } from 'next/navigation';
 
 type P = [number, number];
 const W = 1440;
@@ -140,7 +141,7 @@ const layer = (mx: number, sy: number): CSSProperties => ({
   transform: `translate(calc(var(--mx, 0) * ${mx}px), calc(var(--sy, 0) * ${sy}px))`,
 });
 
-export function HeroScene() {
+export function HeroScene({ fixed = false }: { fixed?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -153,7 +154,7 @@ export function HeroScene() {
       raf = 0;
       mx += (target - mx) * 0.1;
       el.style.setProperty('--mx', mx.toFixed(3));
-      el.style.setProperty('--sy', Math.min(window.scrollY, 1000).toFixed(0));
+      if (!fixed) el.style.setProperty('--sy', Math.min(window.scrollY, 1000).toFixed(0));
       if (Math.abs(target - mx) > 0.002) raf = requestAnimationFrame(tick);
     };
     const schedule = () => { if (!raf) raf = requestAnimationFrame(tick); };
@@ -165,10 +166,10 @@ export function HeroScene() {
       window.removeEventListener('pointermove', onMove);
       cancelAnimationFrame(raf);
     };
-  }, []);
+  }, [fixed]);
 
   return (
-    <div ref={ref} className="scene" aria-hidden>
+    <div ref={ref} className={fixed ? 'scene scene-fixed' : 'scene'} aria-hidden>
       <div className="scene-sky" />
       <div className="scene-glow" />
 
@@ -271,4 +272,11 @@ export function HeroScene() {
       <div className="scene-fade" />
     </div>
   );
+}
+
+// Every page except the landing page, whose hero renders its own scene.
+export function SceneBackdrop() {
+  const pathname = usePathname();
+  if (pathname === '/') return null;
+  return <HeroScene fixed />;
 }

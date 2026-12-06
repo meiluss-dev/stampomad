@@ -56,7 +56,7 @@ export function Navbar() {
 
   return (
     <>
-      <nav className="flex items-center justify-between px-4 sm:px-8 py-3 sm:py-4 border-b border-white/[0.08] bg-bg/97 sticky top-0 z-[100] backdrop-blur-[10px]">
+      <nav className="flex items-center justify-between px-4 sm:px-8 py-3 sm:py-4 border-b border-white/[0.08] bg-bg/60 sticky top-0 z-[100] backdrop-blur-xl">
         <Link href="/" className="hover:opacity-80 transition-opacity">
           <StampLogo size="sm" />
         </Link>

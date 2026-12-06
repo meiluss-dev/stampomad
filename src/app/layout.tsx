@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { DM_Sans, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
+import { SceneBackdrop } from "@/components/landing/hero-scene";
 import { LangProvider } from "@/components/language-provider";
 
 const dmSans = DM_Sans({
@@ -60,7 +61,8 @@ export default function RootLayout({
         <script src="https://cdn.jsdelivr.net/npm/topojson-client@3" defer />
         <script dangerouslySetInnerHTML={{ __html: `if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js')})}` }} />
       </head>
-      <body>
+      <body className="sky-scope">
+        <SceneBackdrop />
         <ThemeProvider><LangProvider>{children}</LangProvider></ThemeProvider>
       </body>
     </html>
