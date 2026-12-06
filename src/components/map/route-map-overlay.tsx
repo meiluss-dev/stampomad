@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import 'mapbox-gl/dist/mapbox-gl.css'; // control icons, attribution, markers
 import Link from 'next/link';
 import { useStore } from '@/lib/store';
 import { getCountryCenter, haversine, fmtDate, numToAlpha } from '@/lib/countries';

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import 'mapbox-gl/dist/mapbox-gl.css'; // control icons, attribution, markers
 import type { RouteWaypoint, TransportMode } from '@/types';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */

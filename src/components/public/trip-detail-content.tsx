@@ -64,7 +64,7 @@ export function TripDetailContent({ username, displayName, trip, waypoints, phot
   return (
     <>
       {/* Header */}
-      <header className="border-b border-white/[0.08] bg-bg/95 backdrop-blur-[10px]">
+      <header className="border-b border-white/[0.08] bg-bg/40 backdrop-blur-xl">
         <div className="max-w-[800px] mx-auto px-6 py-6">
           <Link href={`/u/${username}`} className="text-sm text-teal hover:underline mb-3 inline-block">
             ← {t('trip_back_to')} {displayName}

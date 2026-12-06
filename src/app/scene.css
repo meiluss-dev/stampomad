@@ -209,3 +209,6 @@ html, body { overflow-x: clip; }
 
 /* Footer divider sits on the footer's top edge, not in flow right above the logo. */
 footer.relative > .gradient-divider:first-child { position: absolute; top: 0; left: 0; right: 0; }
+
+/* Dialogs sit above the sticky navbar (z 100); select/tooltip popups (z 1001) stay above dialogs. */
+[data-slot="dialog-overlay"], [data-slot="dialog-content"] { z-index: 200; }

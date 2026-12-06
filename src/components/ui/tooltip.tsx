@@ -45,7 +45,7 @@ function TooltipContent({
         alignOffset={alignOffset}
         side={side}
         sideOffset={sideOffset}
-        className="isolate z-50"
+        className="isolate z-50" style={{ zIndex: 1001 }}
       >
         <TooltipPrimitive.Popup
           data-slot="tooltip-content"

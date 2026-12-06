@@ -64,9 +64,9 @@ export function RatingModal({ open, onOpenChange, trip }: Props) {
                         ...prev,
                         [cat.key]: prev[cat.key] === star ? undefined : star,
                       }))}
-                      className={`text-base cursor-pointer transition-transform hover:scale-125 ${
-                        star <= val ? 'opacity-100' : 'opacity-20'
-                      }`}
+                      className="text-base cursor-pointer transition-transform hover:scale-125"
+                      // Empty stars: grey, so they show on light cards too (faint yellow vanished on white).
+                      style={star <= val ? undefined : { filter: 'grayscale(1) brightness(0.8)', opacity: 0.6 }}
                     >
                       ⭐
                     </button>

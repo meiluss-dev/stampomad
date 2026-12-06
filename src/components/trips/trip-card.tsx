@@ -284,7 +284,8 @@ export function TripCard({ trip: t, onEdit, onRoute, onPacking }: { trip: Trip; 
 
       {/* Photo management strip */}
       {showManage && hasPhotos && (
-        <div className="bg-bg4 border-b border-white/[0.06] p-2.5 flex gap-2 overflow-x-auto">
+        // Extra top/right padding: overflow-x scroll clips vertically too, which cut off the × buttons.
+        <div className="bg-bg4 border-b border-white/[0.06] p-2.5 flex gap-2 overflow-x-auto no-scrollbar" style={{ paddingTop: 14, paddingRight: 14 }}>
           {photos.map((photo, i) => (
             <div
               key={photo}
