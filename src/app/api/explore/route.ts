@@ -110,7 +110,7 @@ export async function GET(req: NextRequest) {
   // --- Leaderboard: top travelers by country count ---
   const { data: allTrips } = await supabase
     .from('trips')
-    .select('code, user_id');
+    .select('code, user_id, quick_pin');
 
   const userCountrySets: Record<string, Set<string>> = {};
   const userTripCounts: Record<string, number> = {};
@@ -120,7 +120,8 @@ export async function GET(req: NextRequest) {
     for (const t of allTrips) {
       if (!userCountrySets[t.user_id]) userCountrySets[t.user_id] = new Set();
       userCountrySets[t.user_id].add(t.code);
-      userTripCounts[t.user_id] = (userTripCounts[t.user_id] || 0) + 1;
+      // Quick pins count as visited countries but not as trips.
+      if (!t.quick_pin) userTripCounts[t.user_id] = (userTripCounts[t.user_id] || 0) + 1;
       countryCounts[t.code] = (countryCounts[t.code] || 0) + 1;
     }
   }

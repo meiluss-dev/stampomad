@@ -453,7 +453,7 @@ export default function ExplorePage() {
           <div className="max-w-3xl mx-auto">
             <div className="text-center mb-6">
               <h2 className="font-medium text-base mb-1">Community World Map</h2>
-              <p className="text-[12px] text-text-muted">Every gold country has been visited by a Stampomad traveler. Drag to spin, hover to explore.</p>
+              <p className="text-[12px] text-text-muted">Every colored country has been visited by a Stampomad traveler. Drag to spin, hover to explore.</p>
             </div>
             <Globe
               visitedCodes={data?.visitedCodes || []}
@@ -462,11 +462,12 @@ export default function ExplorePage() {
             {/* Legend */}
             <div className="flex items-center justify-center gap-6 mt-6">
               <div className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded-sm bg-gold" />
+                {/* Globe cycles visited countries through a palette, so the swatch does too. */}
+                <div className="w-3 h-3 rounded-sm" style={{ background: 'conic-gradient(#c9a96e, #4ecdc4, #4a9eff, #a78bfa, #f472b6, #f0a050, #c9a96e)' }} />
                 <span className="text-xs text-text-muted">Visited by community</span>
               </div>
               <div className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded-sm bg-white/[0.06] border border-white/[0.1]" />
+                <div className="w-3 h-3 rounded-sm border border-white/[0.1]" style={{ background: 'var(--g-land)' }} />
                 <span className="text-xs text-text-muted">Not yet explored</span>
               </div>
             </div>
