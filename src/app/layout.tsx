@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { DM_Sans, Playfair_Display } from "next/font/google";
 import "./globals.css";
+import "./scene.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { SceneBackdrop } from "@/components/landing/hero-scene";
 import { LangProvider } from "@/components/language-provider";

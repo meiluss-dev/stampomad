@@ -184,8 +184,6 @@ export function HeroScene({ fixed = false }: { fixed?: boolean }) {
         <span className="shooting-star" style={{ top: '10%', left: '62%', '--d': '11s', '--delay': '2s' } as CSSProperties} />
         <span className="shooting-star" style={{ top: '22%', left: '30%', '--d': '17s', '--delay': '9s' } as CSSProperties} />
         <div className="moon-wrap">
-          <div className="moon-orbit" style={{ width: 520, height: 520 }} />
-          <div className="moon-orbit" style={{ width: 300, height: 300 }} />
           <div className="moon" />
         </div>
       </div>
