@@ -87,7 +87,7 @@ export function LanguageModal({ open, onOpenChange, apiKey }: { open: boolean; o
     setError('');
 
     const preset = PRESET_LANGS.find(l => l.code === code);
-    const langName = preset ? preset.label.replace(/^.\s/, '') : code;
+    const langName = preset ? preset.name : code.replace(/_/g, ' ');
 
     try {
       const stringsToTranslate = Object.entries(UI_STRINGS)
@@ -126,10 +126,17 @@ export function LanguageModal({ open, onOpenChange, apiKey }: { open: boolean; o
   }
 
   function handleCustom() {
-    if (!customLang.trim()) return;
-    const code = customLang.toLowerCase().replace(/\s+/g, '_').slice(0, 10);
-    translateTo(code);
+    const q = customLang.trim().toLowerCase();
+    if (!q) return;
+    // Typing a listed language (in English or its own name) uses that preset.
+    const match = PRESET_LANGS.find(l => l.name.toLowerCase() === q || l.label.toLowerCase().endsWith(' ' + q) || l.code.toLowerCase() === q);
+    translateTo(match ? match.code : q.replace(/\s+/g, '_').slice(0, 30));
   }
+
+  const query = customLang.trim().toLowerCase();
+  const shownLangs = query
+    ? PRESET_LANGS.filter(l => l.name.toLowerCase().includes(query) || l.label.toLowerCase().includes(query))
+    : PRESET_LANGS;
 
   if (!open) return null;
 
@@ -138,15 +145,30 @@ export function LanguageModal({ open, onOpenChange, apiKey }: { open: boolean; o
       <div className="bg-bg2 border border-white/[0.08] rounded-2xl w-full max-w-[400px] mx-4 shadow-[0_20px_60px_rgba(0,0,0,0.5)]" onClick={e => e.stopPropagation()}>
         <div className="p-5 pb-3">
           <div className="flex items-center justify-between mb-1">
-            <h2 className="font-[family-name:var(--font-playfair)] text-xl">Language</h2>
+            <h2 className="font-[family-name:var(--font-playfair)] text-xl flex items-center gap-2">
+              Language
+              <span style={{ fontFamily: 'var(--font-dm-sans), sans-serif', fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase', padding: '2px 7px', borderRadius: 999, border: '1px solid rgba(201,169,110,0.4)', color: '#c9a96e', background: 'rgba(201,169,110,0.08)', fontWeight: 600 }}>Beta</span>
+            </h2>
             <button onClick={() => !translating && onOpenChange(false)} className="text-text-muted hover:text-text text-xl cursor-pointer bg-transparent border-none">×</button>
           </div>
-          <div className="text-[12px] text-text-muted">✨ AI-powered translation via Claude</div>
+          <div className="text-[12px] text-text-muted">✨ {PRESET_LANGS.length} languages · AI translation is in beta, so some words may be off</div>
         </div>
 
         <div className="px-5 pb-2">
-          <div className="grid grid-cols-2 gap-2 mb-4">
-            {PRESET_LANGS.map(l => (
+          <input
+            value={customLang}
+            onChange={e => setCustomLang(e.target.value)}
+            onKeyDown={e => e.key === 'Enter' && handleCustom()}
+            placeholder="Search languages..."
+            disabled={translating}
+            aria-label="Search languages"
+            className="w-full mb-3 bg-bg3 border border-white/[0.08] rounded-lg px-3 py-2 text-[13px] text-text outline-none placeholder:text-text-muted focus:border-gold/30 disabled:opacity-50"
+          />
+          <div className="grid grid-cols-2 gap-2 mb-4 overflow-y-auto pr-1" style={{ maxHeight: '42vh' }}>
+            {shownLangs.length === 0 && (
+              <div className="col-span-2 text-[12px] text-text-muted px-1 py-2">Not listed. Press Go below to try “{customLang.trim()}”.</div>
+            )}
+            {shownLangs.map(l => (
               <button
                 key={l.code}
                 onClick={() => translateTo(l.code)}
@@ -165,16 +187,8 @@ export function LanguageModal({ open, onOpenChange, apiKey }: { open: boolean; o
           </div>
 
           <div className="border-t border-white/[0.08] pt-3 mb-3">
-            <div className="text-[11px] text-text-muted uppercase tracking-wider mb-2">Custom language</div>
-            <div className="flex gap-2">
-              <input
-                value={customLang}
-                onChange={e => setCustomLang(e.target.value)}
-                onKeyDown={e => e.key === 'Enter' && handleCustom()}
-                placeholder="e.g. Korean, Hindi..."
-                disabled={translating}
-                className="flex-1 bg-bg3 border border-white/[0.08] rounded-lg px-3 py-2 text-[13px] text-text outline-none placeholder:text-text-muted focus:border-gold/30 disabled:opacity-50"
-              />
+            <div className="flex gap-2 items-center">
+              <div className="flex-1 text-[12px] text-text-muted">Language not listed? Type it in the search box and press Go.</div>
               <button
                 onClick={handleCustom}
                 disabled={translating || !customLang.trim()}
