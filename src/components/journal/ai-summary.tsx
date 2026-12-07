@@ -1,25 +1,29 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useStore } from '@/lib/store';
 import { fmtDate } from '@/lib/countries';
 import type { Trip } from '@/types';
 
-export function AISummary({ trip }: { trip: Trip }) {
+/** The button and the panel, returned separately so the page can put the panel full-width under its header. */
+export function useAISummary(trip: Trip | undefined) {
   const { anthropicKey } = useStore();
   const [summary, setSummary] = useState('');
   const [loading, setLoading] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
 
+  // A new trip starts with no summary.
+  useEffect(() => () => { abortRef.current?.abort(); setSummary(''); setLoading(false); }, [trip?.id]);
+
   async function generate() {
-    if (!trip.journal?.length) return;
+    if (!trip?.journal?.length) return;
 
     const entries = [...trip.journal]
       .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
       .map(e => `[${fmtDate(e.date)}${e.time ? ' ' + e.time : ''}] ${e.title ? e.title + ': ' : ''}${e.text}`)
       .join('\n\n');
 
-    const prompt = `You are a travel writer. Given these journal entries from a trip to ${trip.name} (${trip.code}), write a vivid, cohesive travel narrative summary in 2-3 paragraphs. Capture the highlights, emotions, and atmosphere. Be descriptive but concise.\n\nJournal entries:\n${entries}`;
+    const prompt = `You are a travel writer. Given these journal entries from a trip to ${trip.name} (${trip.code}), write a vivid, cohesive travel narrative summary in 2-3 paragraphs. Capture the highlights, emotions, and atmosphere. Be descriptive but concise. Write plain prose paragraphs only: no title, no headings, no lists.\n\nJournal entries:\n${entries}`;
 
     setLoading(true);
     setSummary('');
@@ -90,8 +94,7 @@ export function AISummary({ trip }: { trip: Trip }) {
     setLoading(false);
   }
 
-  return (
-    <>
+  const button = (
       <button
         onClick={generate}
         disabled={loading}
@@ -99,10 +102,59 @@ export function AISummary({ trip }: { trip: Trip }) {
       >
         {loading ? '✨ Writing...' : '✨ AI Summary'}
       </button>
+  );
+  const panel = summary || loading ? <AISummaryPanel summary={summary} loading={loading} onClose={close} /> : null;
+  return { button, panel };
+}
 
-      {(summary || loading) && (
-        <AISummaryPanel summary={summary} loading={loading} onClose={close} />
-      )}
+export function AISummary({ trip }: { trip: Trip }) {
+  const { button, panel } = useAISummary(trip);
+  return <>{button}{panel}</>;
+}
+
+/** Renders **bold** and *italic* inside a line. */
+function inline(text: string): React.ReactNode[] {
+  return text.split(/(\*\*[^*]+\*\*|\*[^*\s][^*]*\*)/g).filter(Boolean).map((part, i) => {
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) return <strong key={i} className="text-text font-semibold">{part.slice(2, -2)}</strong>;
+    if (part.startsWith('*') && part.endsWith('*') && part.length > 2) return <em key={i}>{part.slice(1, -1)}</em>;
+    return part;
+  });
+}
+
+/** A small Markdown reader for the AI text: headings, lists, rules, bold/italic, paragraphs. */
+function SummaryText({ text, cursor }: { text: string; cursor: React.ReactNode }) {
+  const blocks = text.replace(/\r/g, '').split(/\n{2,}/).map(b => b.trim()).filter(Boolean);
+  return (
+    <>
+      {blocks.map((block, i) => {
+        const last = i === blocks.length - 1;
+        const end = last ? cursor : null;
+        const heading = block.match(/^(#{1,6})\s+(.*)$/);
+        if (heading && !block.includes('\n')) {
+          return <h3 key={i} className="font-[family-name:var(--font-playfair)] text-lg text-text leading-snug mb-2">{inline(heading[2].replace(/#+$/, '').trim())}{end}</h3>;
+        }
+        if (/^(-{3,}|\*{3,}|_{3,})$/.test(block)) return <hr key={i} className="border-teal/15 my-3" />;
+        const lines = block.split('\n');
+        if (lines.every(l => /^\s*([-*•]|\d+[.)])\s+/.test(l))) {
+          return (
+            <ul key={i} className="list-disc pl-5 mb-3 space-y-1">
+              {lines.map((l, j) => <li key={j}>{inline(l.replace(/^\s*([-*•]|\d+[.)])\s+/, ''))}{j === lines.length - 1 ? end : null}</li>)}
+            </ul>
+          );
+        }
+        // A heading line followed by text in the same block.
+        const head = lines[0].match(/^(#{1,6})\s+(.*)$/);
+        if (head) {
+          return (
+            <div key={i}>
+              <h3 className="font-[family-name:var(--font-playfair)] text-lg text-text leading-snug mb-2">{inline(head[2])}</h3>
+              <p className="mb-3 last:mb-0">{inline(lines.slice(1).join(' '))}{end}</p>
+            </div>
+          );
+        }
+        return <p key={i} className="mb-3 last:mb-0">{inline(lines.join(' '))}{end}</p>;
+      })}
+      {!blocks.length && cursor}
     </>
   );
 }
@@ -114,9 +166,8 @@ export function AISummaryPanel({ summary, loading, onClose }: { summary: string;
         <span className="text-xs text-teal uppercase tracking-wider font-medium">✨ AI Travel Narrative</span>
         <button onClick={onClose} className="text-text-muted hover:text-text text-sm cursor-pointer">✕</button>
       </div>
-      <div className="text-sm leading-[1.8] text-text/85 whitespace-pre-wrap">
-        {summary}
-        {loading && <span className="inline-block w-1.5 h-4 bg-teal ml-0.5 animate-pulse" />}
+      <div className="text-sm leading-[1.8] text-text/85">
+        <SummaryText text={summary} cursor={loading ? <span className="inline-block w-1.5 h-4 bg-teal ml-0.5 align-middle animate-pulse" /> : null} />
       </div>
     </div>
   );

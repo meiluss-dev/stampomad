@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { useStore } from '@/lib/store';
 import { fmtDate, countryNames } from '@/lib/countries';
 import { JournalEntryModal } from '@/components/journal/journal-entry-modal';
-import { AISummary } from '@/components/journal/ai-summary';
+import { useAISummary } from '@/components/journal/ai-summary';
 import { useLang } from '@/components/language-provider';
 import { DailyJournalTab } from '@/components/journal/daily-journal-tab';
 
@@ -40,6 +40,7 @@ export default function JournalPage() {
   }, [tripParam]);
 
   const selectedTrip = trips.find(t => t.id === selectedId);
+  const aiSummary = useAISummary(selectedTrip);
   const entries = [...(selectedTrip?.journal || [])].sort(
     (a, b) => new Date(a.date + ' ' + (a.time || '00:00')).getTime() - new Date(b.date + ' ' + (b.time || '00:00')).getTime()
   );
@@ -136,7 +137,7 @@ export default function JournalPage() {
                     </div>
                   </div>
                   <div className="flex gap-2 shrink-0">
-                    {entries.length > 0 && <AISummary trip={selectedTrip} />}
+                    {entries.length > 0 && aiSummary.button}
                     <button
                       onClick={() => { setEditingEntry(null); setEntryModalOpen(true); }}
                       className="bg-gold text-bg px-4 py-2 rounded-[20px] font-medium text-sm cursor-pointer hover:opacity-85 transition-all"
@@ -145,6 +146,8 @@ export default function JournalPage() {
                     </button>
                   </div>
                 </div>
+
+                {entries.length > 0 && aiSummary.panel}
 
                 {!entries.length && (
                   <div className="text-center py-12">

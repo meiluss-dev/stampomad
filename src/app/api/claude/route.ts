@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 export async function POST(request: NextRequest) {
-  const apiKey = request.headers.get('x-api-key') || process.env.ANTHROPIC_API_KEY;
+  const userKey = request.headers.get('x-api-key');
+  const appKey = process.env.ANTHROPIC_API_KEY;
+  const apiKey = userKey || appKey;
   if (!apiKey) {
     return NextResponse.json({ error: 'Missing API key' }, { status: 400 });
   }
@@ -10,15 +12,21 @@ export async function POST(request: NextRequest) {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { apiKey: _ignored, ...body } = await request.json();
 
-  const response = await fetch('https://api.anthropic.com/v1/messages', {
+  const call = (key: string) => fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'x-api-key': apiKey,
+      'x-api-key': key,
       'anthropic-version': '2023-06-01',
     },
     body: JSON.stringify(body),
   });
+
+  let response = await call(apiKey);
+  // A saved personal key that is wrong or revoked falls back to the app's key.
+  if (response.status === 401 && userKey && appKey && userKey !== appKey) {
+    response = await call(appKey);
+  }
 
   if (body.stream) {
     return new NextResponse(response.body, {
