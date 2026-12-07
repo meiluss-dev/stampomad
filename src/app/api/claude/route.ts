@@ -6,7 +6,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Missing API key' }, { status: 400 });
   }
 
-  const body = await request.json();
+  // Anthropic rejects unknown fields, so never forward a key sent in the body.
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { apiKey: _ignored, ...body } = await request.json();
 
   const response = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',

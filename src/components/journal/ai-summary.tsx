@@ -28,13 +28,12 @@ export function AISummary({ trip }: { trip: Trip }) {
     try {
       const res = await fetch('/api/claude', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...(anthropicKey ? { 'x-api-key': anthropicKey } : {}) },
         body: JSON.stringify({
           model: 'claude-haiku-4-5-20251001',
           max_tokens: 1024,
           stream: true,
           messages: [{ role: 'user', content: prompt }],
-          ...(anthropicKey ? { apiKey: anthropicKey } : {}),
         }),
         signal: abortRef.current.signal,
       });
