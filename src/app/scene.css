@@ -16,10 +16,9 @@
   --orbit: rgba(191, 200, 212, 0.16); --orbit-text: rgba(232, 237, 245, 0.8);
   background: var(--page-bg);
 }
-html:not([data-theme="light"]):not([data-theme="colorful"]) .sky-scope {
+html:not([data-theme="light"]) .sky-scope {
   --sm-bg: #040814; --sm-bg2: #0b1324; --sm-bg3: #121c33; --sm-bg4: #1b2742;
 }
-[data-theme="colorful"] .sky-scope { --page-bg: #0f0a1a; }
 [data-theme="light"] .sky-scope {
   --page-bg: #eef6fd;
   --sky-top: #d6ebfc; --sky-mid: #9fd0f7; --sky-low: #e4f3fe;

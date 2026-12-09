@@ -2,26 +2,26 @@
 
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 
-type Theme = 'dark' | 'light' | 'colorful';
+type Theme = 'light' | 'dark';
 
 interface ThemeContextType {
   theme: Theme;
   setTheme: (t: Theme) => void;
 }
 
-const ThemeContext = createContext<ThemeContextType>({ theme: 'dark', setTheme: () => {} });
+const ThemeContext = createContext<ThemeContextType>({ theme: 'light', setTheme: () => {} });
 
 export function useTheme() {
   return useContext(ThemeContext);
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>('dark');
+  const [theme, setThemeState] = useState<Theme>('light'); // light is the default, dark is opt-in
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     const saved = localStorage.getItem('stampomad-theme') as Theme | null;
-    if (saved && ['dark', 'light', 'colorful'].includes(saved)) {
+    if (saved === 'dark' || saved === 'light') {
       setThemeState(saved);
       document.documentElement.setAttribute('data-theme', saved);
     }
@@ -49,9 +49,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 }
 
 const THEMES: { id: Theme; label: string; icon: string; preview: string }[] = [
-  { id: 'dark', label: 'Dark', icon: '🌙', preview: 'bg-[#0a0f1e]' },
   { id: 'light', label: 'Light', icon: '☀️', preview: 'bg-[#f5f3ef]' },
-  { id: 'colorful', label: 'Colorful', icon: '🎨', preview: 'bg-[#0f0a1a]' },
+  { id: 'dark', label: 'Dark', icon: '🌙', preview: 'bg-[#0a0f1e]' },
 ];
 
 export function ThemeSwitcher() {

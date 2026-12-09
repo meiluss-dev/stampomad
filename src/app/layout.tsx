@@ -54,11 +54,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html suppressHydrationWarning lang="en" className={`${dmSans.variable} ${playfair.variable}`}>
+    <html suppressHydrationWarning lang="en" data-theme="light" className={`${dmSans.variable} ${playfair.variable}`}>
       <head>
         <meta name="theme-color" content="#c9a96e" />
         <meta name="mobile-web-app-capable" content="yes" />
-        <script dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem('stampomad-theme');if(t&&['dark','light','colorful'].includes(t))document.documentElement.setAttribute('data-theme',t)}catch(e){}` }} />
+        <script dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem('stampomad-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}` }} />
         <script src="https://cdn.jsdelivr.net/npm/topojson-client@3" defer />
         <script dangerouslySetInnerHTML={{ __html: `if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js')})}` }} />
       </head>
