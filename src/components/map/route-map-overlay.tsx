@@ -4,8 +4,10 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import 'mapbox-gl/dist/mapbox-gl.css'; // control icons, attribution, markers
 import Link from 'next/link';
 import { useStore } from '@/lib/store';
+import { waypointImages } from '@/lib/route-images';
 import { getCountryCenter, haversine, fmtDate, numToAlpha } from '@/lib/countries';
 import type { Trip, RouteWaypoint, TransportMode } from '@/types';
+import Image from 'next/image';
 import { StampLogo } from '@/components/stamp-logo';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -132,21 +134,24 @@ function resizeImageFile(file: File): Promise<string> {
   });
 }
 
-function SidebarWaypointEditor({ w, isHighlight, wpIdx, onUpdate, onDelete }: {
+function SidebarWaypointEditor({ w, isHighlight, wpIdx, onUpdate, onDelete, uploadImage }: {
   w: RouteWaypoint;
   isHighlight: boolean;
   wpIdx: number;
   onUpdate: (updates: { name?: string; note?: string; transport?: TransportMode; images?: string[]; videos?: string[] }) => void;
   onDelete: () => void;
+  /** Uploads a resized photo to Storage; resolves to its URL, or null on failure. */
+  uploadImage: (dataUrl: string) => Promise<string | null>;
 }) {
   const [name, setName] = React.useState(w.name || '');
   const [note, setNote] = React.useState(w.note || '');
   const [videoUrl, setVideoUrl] = React.useState('');
   const [videoError, setVideoError] = React.useState('');
   const [playingVideo, setPlayingVideo] = React.useState<string | null>(null);
-  const allImages = w.images?.length ? w.images : (w.imageData ? [w.imageData] : []);
+  const allImages = waypointImages(w);
   const allVideos = w.videos || [];
   const fileRef = React.useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = React.useState(0);
 
   function addVideo() {
     const trimmed = videoUrl.trim();
@@ -210,7 +215,7 @@ function SidebarWaypointEditor({ w, isHighlight, wpIdx, onUpdate, onDelete }: {
       {/* Photos */}
       <div>
         <div className="flex items-center justify-between mb-1">
-          <div className="text-[10px] text-text-muted uppercase tracking-wider">Photos {allImages.length > 0 && `(${allImages.length})`}</div>
+          <div className="text-[10px] text-text-muted uppercase tracking-wider">Photos {allImages.length > 0 && `(${allImages.length})`}{uploading > 0 && <span style={{ marginLeft: 6, textTransform: 'none', letterSpacing: 0 }}>Uploading {uploading}…</span>}</div>
           <label className="text-[11px] text-teal cursor-pointer hover:underline">
             + Add
             <input
@@ -222,12 +227,18 @@ function SidebarWaypointEditor({ w, isHighlight, wpIdx, onUpdate, onDelete }: {
               onChange={async (e) => {
                 const files = e.target.files;
                 if (!files?.length) return;
-                const newImgs = [...allImages];
-                for (const file of Array.from(files)) {
-                  newImgs.push(await resizeImageFile(file));
-                }
-                onUpdate({ images: newImgs });
+                const list = Array.from(files);
                 if (fileRef.current) fileRef.current.value = '';
+                setUploading(list.length);
+                const newImgs = [...allImages];
+                let failed = 0;
+                for (const file of list) {
+                  const url = await uploadImage(await resizeImageFile(file));
+                  if (url) newImgs.push(url); else failed++;
+                  setUploading(n => n - 1);
+                }
+                if (newImgs.length > allImages.length) onUpdate({ images: newImgs });
+                if (failed) alert(`${failed} photo${failed > 1 ? 's' : ''} could not be uploaded. Check your connection and try again.`);
               }}
             />
           </label>
@@ -236,7 +247,7 @@ function SidebarWaypointEditor({ w, isHighlight, wpIdx, onUpdate, onDelete }: {
           <div className="flex gap-1.5 flex-wrap">
             {allImages.map((src, i) => (
               <div key={i} className="relative w-[56px] h-[56px] rounded-lg overflow-hidden border border-white/[0.08] group">
-                <img src={src} alt="" className="w-full h-full object-cover" />
+                <Image src={src} alt="" fill className="object-cover" sizes="56px" />
                 <button
                   onClick={() => {
                     const next = allImages.filter((_, j) => j !== i);
@@ -277,7 +288,7 @@ function SidebarWaypointEditor({ w, isHighlight, wpIdx, onUpdate, onDelete }: {
                       onClick={() => setPlayingVideo(url)}
                     >
                       {thumb ? (
-                        <img src={thumb} alt="" className="w-full h-full object-cover" />
+                        <Image src={thumb} alt="" fill className="object-cover" sizes="300px" />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center bg-white/[0.04]">
                           <span className="text-text-muted text-[11px]">{parsed?.type === 'vimeo' ? 'Vimeo' : 'Video'}</span>
@@ -330,7 +341,9 @@ function SidebarWaypointEditor({ w, isHighlight, wpIdx, onUpdate, onDelete }: {
 }
 
 export function RouteMapOverlay({ trip, open, onClose }: { trip: Trip; open: boolean; onClose: () => void }) {
-  const { mapboxToken, routes, routesLoaded, saveRoute } = useStore();
+  const { mapboxToken, routes, routesLoaded, saveRoute, uploadRouteImage } = useStore();
+  const uploadImageRef = useRef((dataUrl: string) => uploadRouteImage(trip.id, dataUrl));
+  uploadImageRef.current = (dataUrl: string) => uploadRouteImage(trip.id, dataUrl);
   // Routes load in the background; until they arrive the editor must not open or save,
   // or an empty editor could overwrite the saved route.
   const routesLoadedRef = useRef(routesLoaded);
@@ -482,7 +495,7 @@ export function RouteMapOverlay({ trip, open, onClose }: { trip: Trip; open: boo
   const saveCurrentRoute = useCallback(async (explicit = false) => {
     if (!routesLoadedRef.current) return;
     const data = {
-      waypoints: waypointsRef.current.map(w => ({ id: w.id, lng: w.lng, lat: w.lat, type: w.type, name: w.name, note: w.note, transport: w.transport, imageData: w.imageData, images: w.images, videos: w.videos })),
+      waypoints: waypointsRef.current.map(w => ({ id: w.id, lng: w.lng, lat: w.lat, type: w.type, name: w.name, note: w.note, transport: w.transport, images: waypointImages(w), videos: w.videos })),
       notes: notesRef.current,
     };
     if (explicit) {
@@ -555,7 +568,7 @@ export function RouteMapOverlay({ trip, open, onClose }: { trip: Trip; open: boo
     if (!map) return;
     const wId = id || Date.now() + '-' + Math.floor(Math.random() * 100000);
     const isHighlight = type === 'highlight';
-    const thumbSrc = images?.length ? images[0] : imageData;
+    const thumbSrc = waypointImages({ images, imageData })[0];
 
     const el = document.createElement('div');
     el.style.cssText = 'cursor:pointer;transition:transform .15s;display:flex;align-items:center;justify-content:center;';
@@ -589,7 +602,7 @@ export function RouteMapOverlay({ trip, open, onClose }: { trip: Trip; open: boo
     });
 
     function updateMarkerIcon(w: WaypointState) {
-      const src = w.images?.length ? w.images[0] : w.imageData;
+      const src = waypointImages(w)[0];
       if (src) {
         el.style.width = '36px'; el.style.height = '36px';
         el.innerHTML = `<div style="width:34px;height:34px;border-radius:50%;border:2px solid var(--sm-gold);overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.5)"><img src="${src}" style="width:100%;height:100%;object-fit:cover"></div>`;
@@ -627,7 +640,7 @@ export function RouteMapOverlay({ trip, open, onClose }: { trip: Trip; open: boo
     marker.setPopup(popup);
 
     function buildPopupHTML(w: WaypointState) {
-      const allImages = w.images?.length ? w.images : (w.imageData ? [w.imageData] : []);
+      const allImages = waypointImages(w);
       const gallery = allImages.length > 0
         ? `<div id="wp-gallery-${wId}" style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px">${allImages.map((src, i) =>
             `<div style="position:relative;width:54px;height:54px;border-radius:6px;overflow:hidden;border:1px solid var(--sm-border)"><img src="${src}" style="width:100%;height:100%;object-fit:cover"><button class="wp-img-rm" data-idx="${i}" style="position:absolute;top:1px;right:1px;background:rgba(0,0,0,.7);color:#fff;border:none;border-radius:50%;width:16px;height:16px;cursor:pointer;font-size:10px;line-height:16px;text-align:center">×</button></div>`
@@ -679,12 +692,16 @@ export function RouteMapOverlay({ trip, open, onClose }: { trip: Trip; open: boo
       document.getElementById(`wp-file-${wId}`)?.addEventListener('change', async (ev) => {
         const files = (ev.target as HTMLInputElement).files;
         if (!files?.length) return;
-        if (!w.images) w.images = w.imageData ? [w.imageData] : [];
+        const label = document.getElementById(`wp-file-${wId}`)?.parentElement;
+        if (label) label.firstChild!.textContent = '⏳';
+        let failed = 0;
         for (const file of Array.from(files)) {
-          const data = await resizeImage(file);
-          w.images.push(data);
+          const url = await uploadImageRef.current(await resizeImage(file));
+          if (!url) { failed++; continue; }
+          w.images = [...waypointImages(w), url];
+          w.imageData = null;
         }
-        w.imageData = w.images[0];
+        if (failed) alert(`${failed} photo${failed > 1 ? 's' : ''} could not be uploaded. Check your connection and try again.`);
         updateMarkerIcon(w);
         popup.setHTML(buildPopupHTML(w));
         bindPopupEvents(w);
@@ -697,7 +714,7 @@ export function RouteMapOverlay({ trip, open, onClose }: { trip: Trip; open: boo
           const idx = parseInt((ev.currentTarget as HTMLElement).dataset.idx || '0');
           if (!w.images) return;
           w.images.splice(idx, 1);
-          w.imageData = w.images[0] || null;
+          w.imageData = null;
           updateMarkerIcon(w);
           popup.setHTML(buildPopupHTML(w));
           bindPopupEvents(w);
@@ -735,7 +752,7 @@ export function RouteMapOverlay({ trip, open, onClose }: { trip: Trip; open: boo
     });
     el.addEventListener('dblclick', (e) => { e.stopPropagation(); if (clickTimerRef.current) clearTimeout(clickTimerRef.current); });
 
-    waypointsRef.current.push({ id: wId, lng, lat, type, name, note: note || '', transport, imageData: imageData || null, images: images || [], videos: videos || [], marker });
+    waypointsRef.current.push({ id: wId, lng, lat, type, name, note: note || '', transport, imageData: null, images: [...waypointImages({ images, imageData })], videos: videos || [], marker });
     updateRouteLine();
     updateDistanceLabels();
     syncWaypointList();
@@ -1228,7 +1245,7 @@ export function RouteMapOverlay({ trip, open, onClose }: { trip: Trip; open: boo
                     const n = wpNum;
                     const ts = w.transport ? getTransportStyle(w.transport) : null;
                     const isExpanded = expandedWp === w.id;
-                    const allImages = w.images?.length ? w.images : (w.imageData ? [w.imageData] : []);
+                    const allImages = waypointImages(w);
                     return (
                       <React.Fragment key={w.id}>
                         {ts && n > 1 && (
@@ -1268,7 +1285,7 @@ export function RouteMapOverlay({ trip, open, onClose }: { trip: Trip; open: boo
                                 if (updates.name !== undefined) ref.name = updates.name;
                                 if (updates.note !== undefined) ref.note = updates.note;
                                 if (updates.transport !== undefined) ref.transport = updates.transport;
-                                if (updates.images !== undefined) { ref.images = updates.images; ref.imageData = updates.images[0] || null; }
+                                if (updates.images !== undefined) { ref.images = updates.images; ref.imageData = null; }
                                 if (updates.videos !== undefined) ref.videos = updates.videos;
                                 syncWaypointList();
                                 updateRouteLine();
@@ -1276,6 +1293,7 @@ export function RouteMapOverlay({ trip, open, onClose }: { trip: Trip; open: boo
                                 setHasUnsaved(true);
                               }}
                               onDelete={() => removeWaypoint(w.id)}
+                              uploadImage={(dataUrl) => uploadImageRef.current(dataUrl)}
                             />
                           )}
                         </div>

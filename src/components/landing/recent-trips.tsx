@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useRef, useCallback } from 'react';
+import Image from 'next/image';
 import { countryNames } from '@/lib/countries';
 import { useLang } from '@/components/language-provider';
 
@@ -67,11 +68,13 @@ function TripCard({ trip }: { trip: PublicTrip }) {
         {images.length > 0 ? (
           <>
             {images.map((src, i) => (
-              <img
+              <Image
                 key={src}
                 src={src}
                 alt={i === 0 ? trip.name : ''}
-                className={`w-full h-full object-cover absolute inset-0 transition-opacity duration-300 ${i === photoIdx ? 'opacity-100' : 'opacity-0'}`}
+                fill
+                className={`object-cover transition-opacity duration-300 ${i === photoIdx ? 'opacity-100' : 'opacity-0'}`}
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
               />
             ))}
             {images.length > 1 && (

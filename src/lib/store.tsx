@@ -18,6 +18,7 @@ import { trackFeatureUsage, trackCreate } from '@/lib/tracking';
 import { clearTierCache } from '@/hooks/use-feature';
 import { enqueueOp, getPendingCount, isOnline } from '@/lib/offline-queue';
 import { flushOfflineQueue } from '@/lib/offline-sync';
+import { uploadRouteImage, externalizeRouteImages } from '@/lib/route-images';
 
 interface StoreContextType {
   user: User | null;
@@ -55,6 +56,8 @@ interface StoreContextType {
   removeLivedPlace: (id: number) => Promise<void>;
 
   saveRoute: (tripId: number, route: RouteData) => Promise<void>;
+  /** Upload a route-stop photo (data URL) to Storage; resolves to its URL, or null on failure. */
+  uploadRouteImage: (tripId: number, dataUrl: string) => Promise<string | null>;
   saveTripPhotos: (tripId: number, photos: string[]) => Promise<void>;
 
   setClocks: (clocks: ClockEntry[]) => Promise<void>;
@@ -148,6 +151,9 @@ export function StoreProvider({ children, initialUser }: { children: React.React
         loadProfileFromSupabase(sb, userId),
         loadPackingListsFromSupabase(sb, userId),
       ]);
+
+      // Auto-migrate legacy base64 photos to Storage (non-blocking)
+      fetch('/api/migrate-photos', { method: 'POST' }).catch(() => {});
 
       if (cancelled) return;
 
@@ -496,8 +502,18 @@ export function StoreProvider({ children, initialUser }: { children: React.React
 
   const saveRouteAction = useCallback(async (tripId: number, route: RouteData) => {
     setRoutes(prev => ({ ...prev, [tripId]: route }));
-    if (user) await saveRouteToSupabase(supabase.current, user.id, tripId, route);
+    if (user) {
+      // Only URLs go into routes.waypoints: any data-URL photo left (legacy rows) is uploaded first.
+      const stored = await externalizeRouteImages(supabase.current, user.id, tripId, route);
+      setRoutes(prev => ({ ...prev, [tripId]: stored }));
+      await saveRouteToSupabase(supabase.current, user.id, tripId, stored);
+    }
     trackFeatureUsage({ feature: 'route_maps' });
+  }, [user]);
+
+  const uploadRouteImageAction = useCallback(async (tripId: number, dataUrl: string) => {
+    if (!user) return null;
+    return uploadRouteImage(supabase.current, user.id, tripId, dataUrl);
   }, [user]);
 
   const saveTripPhotosAction = useCallback(async (tripId: number, photos: string[]) => {
@@ -578,7 +594,7 @@ export function StoreProvider({ children, initialUser }: { children: React.React
       addJournalEntry, updateJournalEntry, deleteJournalEntry: deleteJournalEntryAction,
       setHomebase, setLivedPlaces: setLivedPlacesAction,
       addLivedPlace, removeLivedPlace,
-      saveRoute: saveRouteAction, saveTripPhotos: saveTripPhotosAction,
+      saveRoute: saveRouteAction, uploadRouteImage: uploadRouteImageAction, saveTripPhotos: saveTripPhotosAction,
       setClocks: setClocksAction,
       setMapboxToken: setMapboxTokenAction,
       setAnthropicKey: setAnthropicKeyAction,

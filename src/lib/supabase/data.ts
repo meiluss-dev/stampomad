@@ -69,33 +69,17 @@ export async function loadRoutesFromSupabase(supabase: SupabaseClient, userId: s
 }
 
 export async function loadPhotosFromSupabase(supabase: SupabaseClient, userId: string): Promise<Record<number, string[]>> {
-  // Only select URL column (lightweight — no base64 blobs)
   const { data, error } = await supabase
     .from('trip_photos').select('trip_id, photo_url').eq('user_id', userId).not('photo_url', 'is', null);
 
   if (error) console.error('[Stampomad] loadPhotos error:', error);
 
-  // Also load any legacy base64 photos (photo_url is null but photo_data exists)
-  const { data: legacyData } = await supabase
-    .from('trip_photos').select('trip_id, photo_data').eq('user_id', userId).is('photo_url', null);
-
   const photos: Record<number, string[]> = {};
-
-  // Modern URL-based photos
   if (data) {
     data.forEach(p => {
       if (!p.photo_url) return;
       if (!photos[p.trip_id]) photos[p.trip_id] = [];
       photos[p.trip_id].push(p.photo_url);
-    });
-  }
-
-  // Legacy base64 photos (will be migrated on next save)
-  if (legacyData) {
-    legacyData.forEach(p => {
-      if (!p.photo_data) return;
-      if (!photos[p.trip_id]) photos[p.trip_id] = [];
-      photos[p.trip_id].push(p.photo_data);
     });
   }
 
@@ -197,13 +181,12 @@ export async function savePhotosToSupabase(supabase: SupabaseClient, userId: str
 
   // Delete removed photos from DB and Storage
   const { data: existing } = await supabase
-    .from('trip_photos').select('id, photo_url, photo_data').eq('user_id', userId).eq('trip_id', tripId);
+    .from('trip_photos').select('id, photo_url').eq('user_id', userId).eq('trip_id', tripId);
 
   const existingUrls = new Set(photos.filter(isStorageUrl));
   if (existing) {
     for (const row of existing) {
-      const url = row.photo_url || row.photo_data;
-      if (!existingUrls.has(url)) {
+      if (!row.photo_url || !existingUrls.has(row.photo_url)) {
         // Photo was removed — delete DB row
         await supabase.from('trip_photos').delete().eq('id', row.id);
         // Delete from Storage if it was a URL
@@ -429,16 +412,10 @@ export async function loadPublicRoutes(supabase: SupabaseClient, userId: string,
 export async function loadPublicPhotos(supabase: SupabaseClient, userId: string, tripIds: number[]): Promise<Record<number, string[]>> {
   if (tripIds.length === 0) return {};
 
-  // Load URL-based photos (lightweight)
   const { data } = await supabase
     .from('trip_photos').select('trip_id, photo_url')
     .eq('user_id', userId).in('trip_id', tripIds).not('photo_url', 'is', null)
     .order('position');
-
-  // Fallback: legacy base64 photos
-  const { data: legacyData } = await supabase
-    .from('trip_photos').select('trip_id, photo_data')
-    .eq('user_id', userId).in('trip_id', tripIds).is('photo_url', null);
 
   const photos: Record<number, string[]> = {};
   if (data) {
@@ -446,13 +423,6 @@ export async function loadPublicPhotos(supabase: SupabaseClient, userId: string,
       if (!p.photo_url) return;
       if (!photos[p.trip_id]) photos[p.trip_id] = [];
       photos[p.trip_id].push(p.photo_url);
-    });
-  }
-  if (legacyData) {
-    legacyData.forEach(p => {
-      if (!p.photo_data) return;
-      if (!photos[p.trip_id]) photos[p.trip_id] = [];
-      photos[p.trip_id].push(p.photo_data);
     });
   }
   return photos;

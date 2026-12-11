@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useStore } from '@/lib/store';
 import { useToast } from '@/components/ui/toast';
 import { countryFlag, fmtDate } from '@/lib/countries';
@@ -246,7 +247,7 @@ export function TripCard({ trip: t, onEdit, onRoute, onPacking }: { trip: Trip; 
             onClick={() => fileInputRef.current?.click()}
             className="absolute inset-0 cursor-pointer bg-transparent border-none group/upload"
           >
-            <img src={t.coverUrl} alt="" className="w-full h-full object-cover" />
+            <Image src={t.coverUrl} alt="" fill className="object-cover" sizes="(max-width: 640px) 100vw, 400px" />
             <span className="absolute bottom-2 left-1/2 -translate-x-1/2 text-[11px] text-text-muted opacity-0 group-hover:opacity-100 transition-opacity bg-black/40 px-2.5 py-1 rounded-lg">
               {uploading ? 'Uploading...' : '📷 Add your own photos'}
             </span>
@@ -297,7 +298,7 @@ export function TripCard({ trip: t, onEdit, onRoute, onPacking }: { trip: Trip; 
               onDragEnd={() => { dragIdx.current = null; setDragOverIdx(null); }}
               className={`relative shrink-0 cursor-grab active:cursor-grabbing transition-transform ${dragOverIdx === i ? 'scale-110 ring-2 ring-gold/50 rounded-lg' : ''}`}
             >
-              <img src={photo} alt="" className="w-14 h-14 object-cover rounded-lg border border-white/[0.08] pointer-events-none" />
+              <Image src={photo} alt="" width={56} height={56} className="w-14 h-14 object-cover rounded-lg border border-white/[0.08] pointer-events-none" />
               <button
                 onClick={() => removePhoto(i)}
                 className="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-stamp-red text-white text-[11px] flex items-center justify-center cursor-pointer border-2 border-bg4 z-10"

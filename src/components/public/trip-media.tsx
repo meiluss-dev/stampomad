@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Image from 'next/image';
 import { MediaLightbox, buildMediaItems, type MediaItem } from '@/components/ui/media-lightbox';
 
 export function TripPhotoGrid({ photos }: { photos: string[] }) {
@@ -16,7 +17,7 @@ export function TripPhotoGrid({ photos }: { photos: string[] }) {
             onClick={() => setLightboxIdx(i)}
             className="aspect-square rounded-xl overflow-hidden border border-white/[0.08] cursor-pointer group"
           >
-            <img src={src} alt="" className="w-full h-full object-cover group-hover:scale-110 transition-transform" />
+            <Image src={src} alt="" fill className="object-cover group-hover:scale-110 transition-transform" sizes="(max-width: 640px) 33vw, 20vw" />
           </button>
         ))}
       </div>
@@ -43,11 +44,11 @@ export function WaypointMedia({ images, videos }: { images: string[]; videos: st
             className="relative w-20 h-20 rounded-lg overflow-hidden border border-white/[0.08] cursor-pointer group shrink-0"
           >
             {item.type === 'image' ? (
-              <img src={item.src} alt="" className="w-full h-full object-cover group-hover:scale-110 transition-transform" />
+              <Image src={item.src} alt="" fill className="object-cover group-hover:scale-110 transition-transform" sizes="80px" />
             ) : (
               <>
                 {item.src ? (
-                  <img src={item.src} alt="" className="w-full h-full object-cover group-hover:scale-110 transition-transform" />
+                  <Image src={item.src} alt="" fill className="object-cover group-hover:scale-110 transition-transform" sizes="80px" />
                 ) : (
                   <div className="w-full h-full bg-white/[0.04] flex items-center justify-center">
                     <span className="text-text-muted text-xs">Video</span>

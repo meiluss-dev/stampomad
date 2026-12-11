@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import Image from 'next/image';
 
 export function PhotoLightbox({ photos, initialIndex, onClose }: { photos: string[]; initialIndex: number; onClose: () => void }) {
   const [idx, setIdx] = useState(initialIndex);
@@ -37,11 +38,14 @@ export function PhotoLightbox({ photos, initialIndex, onClose }: { photos: strin
       </div>
 
       {/* Image */}
-      <div className="relative max-w-[90vw] max-h-[85vh]" onClick={e => e.stopPropagation()}>
-        <img
+      <div className="relative w-[90vw] h-[85vh]" onClick={e => e.stopPropagation()}>
+        <Image
           src={photos[idx]}
           alt=""
-          className="max-w-[90vw] max-h-[85vh] object-contain rounded-lg shadow-2xl"
+          fill
+          className="object-contain rounded-lg shadow-2xl"
+          sizes="90vw"
+          priority
         />
       </div>
 
@@ -74,7 +78,7 @@ export function PhotoLightbox({ photos, initialIndex, onClose }: { photos: strin
                 i === idx ? 'border-gold scale-110' : 'border-transparent opacity-50 hover:opacity-80'
               }`}
             >
-              <img src={photo} alt="" className="w-full h-full object-cover" />
+              <Image src={photo} alt="" fill className="object-cover" sizes="48px" />
             </button>
           ))}
         </div>

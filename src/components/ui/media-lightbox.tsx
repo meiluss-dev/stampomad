@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import Image from 'next/image';
 
 export interface MediaItem {
   type: 'image' | 'video';
@@ -43,11 +44,11 @@ export function MediaThumbnailGrid({ items, onOpen }: { items: MediaItem[]; onOp
           className="relative w-20 h-20 rounded-lg overflow-hidden border border-white/[0.08] cursor-pointer group shrink-0"
         >
           {item.type === 'image' ? (
-            <img src={item.src} alt="" className="w-full h-full object-cover group-hover:scale-110 transition-transform" />
+            <Image src={item.src} alt="" fill className="object-cover group-hover:scale-110 transition-transform" sizes="80px" />
           ) : (
             <>
               {item.src ? (
-                <img src={item.src} alt="" className="w-full h-full object-cover group-hover:scale-110 transition-transform" />
+                <Image src={item.src} alt="" fill className="object-cover group-hover:scale-110 transition-transform" sizes="80px" />
               ) : (
                 <div className="w-full h-full bg-white/[0.04] flex items-center justify-center">
                   <span className="text-text-muted text-xs">Video</span>
@@ -126,12 +127,15 @@ export function MediaLightbox({ items, index, onClose }: { items: MediaItem[]; i
       )}
 
       {/* Content */}
-      <div className="relative max-w-[90vw] max-h-[85vh] z-10" onClick={e => e.stopPropagation()}>
+      <div className="relative w-[90vw] h-[85vh] z-10" onClick={e => e.stopPropagation()}>
         {item.type === 'image' ? (
-          <img
+          <Image
             src={item.src}
             alt=""
-            className="max-w-[90vw] max-h-[85vh] object-contain rounded-lg"
+            fill
+            className="object-contain rounded-lg"
+            sizes="90vw"
+            priority
           />
         ) : item.embed ? (
           <div className="w-[85vw] max-w-[960px] aspect-video rounded-lg overflow-hidden">
@@ -157,10 +161,10 @@ export function MediaLightbox({ items, index, onClose }: { items: MediaItem[]; i
               }`}
             >
               {it.type === 'image' ? (
-                <img src={it.src} alt="" className="w-full h-full object-cover" />
+                <Image src={it.src} alt="" fill className="object-cover" sizes="48px" />
               ) : it.src ? (
                 <div className="relative w-full h-full">
-                  <img src={it.src} alt="" className="w-full h-full object-cover" />
+                  <Image src={it.src} alt="" fill className="object-cover" sizes="48px" />
                   <span className="absolute inset-0 flex items-center justify-center text-white text-xs">&#9654;</span>
                 </div>
               ) : (
