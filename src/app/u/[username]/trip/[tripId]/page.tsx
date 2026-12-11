@@ -1,3 +1,5 @@
+export const revalidate = 3600;
+
 import { createClient } from '@/lib/supabase/server';
 import { loadPublicProfile, loadPublicTrips, loadPublicRoutes, loadPublicPhotos, loadPublicMapboxToken } from '@/lib/supabase/data';
 import { countryNames, fmtDate } from '@/lib/countries';

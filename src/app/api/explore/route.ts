@@ -7,9 +7,9 @@ const supabase = createClient(
   process.env.SUPABASE_SERVICE_ROLE_KEY!
 );
 
-// Cache for 3 minutes
+// Cache for 30 minutes
 let cache: { data: unknown; ts: number } | null = null;
-const TTL = 3 * 60 * 1000;
+const TTL = 30 * 60 * 1000;
 
 export async function GET(req: NextRequest) {
   const { searchParams } = req.nextUrl;

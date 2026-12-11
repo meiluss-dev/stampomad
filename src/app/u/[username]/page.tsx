@@ -1,3 +1,5 @@
+export const revalidate = 3600;
+
 import { createClient } from '@/lib/supabase/server';
 import { loadPublicProfile, loadPublicTrips, loadPublicRoutes, loadPublicPhotos, loadPublicStats } from '@/lib/supabase/data';
 import { notFound } from 'next/navigation';
