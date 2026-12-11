@@ -86,10 +86,10 @@ export default function StatsPage() {
     return (
       <div className="text-center py-20">
         <div className="text-6xl mb-4">📊</div>
-        <h1 className="font-[family-name:var(--font-playfair)] text-2xl sm:text-3xl mb-3">Your Travel Stats</h1>
-        <p className="text-text-muted mb-6">Start adding trips and pinning countries to see your stats here!</p>
+        <h1 className="font-[family-name:var(--font-playfair)] text-2xl sm:text-3xl mb-3">{t('stats_empty_title')}</h1>
+        <p className="text-text-muted mb-6">{t('stats_empty_sub')}</p>
         <a href="/trips" className="inline-block px-6 py-2.5 bg-gold text-bg rounded-xl text-sm font-medium hover:opacity-85 transition-all">
-          + Add your first trip
+          {t('stats_add_first')}
         </a>
       </div>
     );
@@ -108,10 +108,10 @@ export default function StatsPage() {
       {/* Hero stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
         {[
-          { label: 'Countries', value: totalCountries, sub: `${pctWorld}% of the world`, icon: '🌍', color: 'gold' },
-          { label: 'Trips logged', value: totalTrips, sub: `${avgDays}d average`, icon: '✈️', color: 'teal' },
-          { label: 'Days abroad', value: totalDays, sub: 'total travel days', icon: '📅', color: 'stamp-red' },
-          { label: 'Journal entries', value: totalEntries, sub: `${(totalEntries / Math.max(totalTrips, 1)).toFixed(1)} per trip`, icon: '📝', color: 'stamp-blue' },
+          { label: t('stats_countries'), value: totalCountries, sub: `${pctWorld}% ${t('stats_of_world')}`, icon: '🌍', color: 'gold' },
+          { label: t('stats_trips_logged'), value: totalTrips, sub: `${avgDays}d ${t('stats_average')}`, icon: '✈️', color: 'teal' },
+          { label: t('stats_days_abroad'), value: totalDays, sub: t('stats_total_travel_days'), icon: '📅', color: 'stamp-red' },
+          { label: t('stats_journal_entries'), value: totalEntries, sub: `${(totalEntries / Math.max(totalTrips, 1)).toFixed(1)} ${t('stats_per_trip')}`, icon: '📝', color: 'stamp-blue' },
         ].map(s => (
           <div key={s.label} className="bg-bg3 border border-white/[0.08] rounded-2xl p-4 sm:p-5 relative overflow-hidden">
             <div className={`absolute top-0 left-0 right-0 h-[3px]`} style={{ background: `var(--color-${s.color})` }} />
@@ -131,9 +131,9 @@ export default function StatsPage() {
             <div className="flex items-start gap-3 bg-bg4 rounded-xl p-4">
               <span className="text-2xl">🌐</span>
               <div>
-                <div className="text-sm font-medium">{Math.round(totalKm).toLocaleString()} km traveled</div>
+                <div className="text-sm font-medium">{Math.round(totalKm).toLocaleString()} {t('stats_km_traveled')}</div>
                 <div className="text-xs text-text-muted mt-0.5">
-                  That&apos;s {circumferences >= 1 ? `${circumferences.toFixed(1)}× around the Earth` : `${Math.round(circumferences * 100)}% of Earth's circumference`}
+                  {circumferences >= 1 ? `${circumferences.toFixed(1)}× ${t('stats_around_earth')}` : `${Math.round(circumferences * 100)}% ${t('stats_of_earth')}`}
                 </div>
               </div>
             </div>
@@ -142,8 +142,8 @@ export default function StatsPage() {
             <div className="flex items-start gap-3 bg-bg4 rounded-xl p-4">
               <span className="text-2xl">🏔️</span>
               <div>
-                <div className="text-sm font-medium">Furthest from home</div>
-                <div className="text-xs text-text-muted mt-0.5">{furthest.name} — {Math.round(furthest.dist).toLocaleString()} km away</div>
+                <div className="text-sm font-medium">{t('stats_furthest')}</div>
+                <div className="text-xs text-text-muted mt-0.5">{furthest.name} — {Math.round(furthest.dist).toLocaleString()} {t('stats_km_away')}</div>
               </div>
             </div>
           )}
@@ -151,8 +151,8 @@ export default function StatsPage() {
             <div className="flex items-start gap-3 bg-bg4 rounded-xl p-4">
               <span className="text-2xl">❤️</span>
               <div>
-                <div className="text-sm font-medium">Favourite region</div>
-                <div className="text-xs text-text-muted mt-0.5">{topCont[0]} with {topCont[1]} trip{topCont[1] !== 1 ? 's' : ''}</div>
+                <div className="text-sm font-medium">{t('stats_fav_region')}</div>
+                <div className="text-xs text-text-muted mt-0.5">{topCont[0]} — {topCont[1]} {topCont[1] !== 1 ? t('stats_trips') : t('stats_trip')}</div>
               </div>
             </div>
           )}
@@ -160,8 +160,8 @@ export default function StatsPage() {
             <div className="flex items-start gap-3 bg-bg4 rounded-xl p-4">
               <span className="text-2xl">🏆</span>
               <div>
-                <div className="text-sm font-medium">Longest trip</div>
-                <div className="text-xs text-text-muted mt-0.5">{longest.emoji} {longest.name} — {longest.days} days</div>
+                <div className="text-sm font-medium">{t('stats_longest_trip')}</div>
+                <div className="text-xs text-text-muted mt-0.5">{longest.emoji} {longest.name} — {longest.days} {t('days')}</div>
               </div>
             </div>
           )}
@@ -169,7 +169,7 @@ export default function StatsPage() {
             <div className="flex items-start gap-3 bg-bg4 rounded-xl p-4">
               <span className="text-2xl">🚀</span>
               <div>
-                <div className="text-sm font-medium">First trip logged</div>
+                <div className="text-sm font-medium">{t('stats_first_trip')}</div>
                 <div className="text-xs text-text-muted mt-0.5">{firstTrip.emoji} {firstTrip.name} ({firstTrip.start?.slice(0, 4)})</div>
               </div>
             </div>
@@ -178,8 +178,8 @@ export default function StatsPage() {
             <div className="flex items-start gap-3 bg-bg4 rounded-xl p-4">
               <span className="text-2xl">📈</span>
               <div>
-                <div className="text-sm font-medium">Busiest year</div>
-                <div className="text-xs text-text-muted mt-0.5">{busiestYear[0]} with {busiestYear[1]} trip{busiestYear[1] !== 1 ? 's' : ''}</div>
+                <div className="text-sm font-medium">{t('stats_busiest_year')}</div>
+                <div className="text-xs text-text-muted mt-0.5">{busiestYear[0]} — {busiestYear[1]} {(busiestYear[1] as number) !== 1 ? t('stats_trips') : t('stats_trip')}</div>
               </div>
             </div>
           )}
@@ -187,7 +187,7 @@ export default function StatsPage() {
             <div className="flex items-start gap-3 bg-bg4 rounded-xl p-4">
               <span className="text-2xl">🧭</span>
               <div>
-                <div className="text-sm font-medium">{continents.size} continent{continents.size !== 1 ? 's' : ''} explored</div>
+                <div className="text-sm font-medium">{continents.size} {t('stats_continents_explored')}</div>
                 <div className="text-xs text-text-muted mt-0.5">{[...continents].join(', ')}</div>
               </div>
             </div>
@@ -196,8 +196,8 @@ export default function StatsPage() {
             <div className="flex items-start gap-3 bg-bg4 rounded-xl p-4">
               <span className="text-2xl">📝</span>
               <div>
-                <div className="text-sm font-medium">{totalEntries} journal entries</div>
-                <div className="text-xs text-text-muted mt-0.5">{(totalEntries / Math.max(totalTrips, 1)).toFixed(1)} entries per trip on average</div>
+                <div className="text-sm font-medium">{totalEntries} {t('stats_journal_entries')}</div>
+                <div className="text-xs text-text-muted mt-0.5">{(totalEntries / Math.max(totalTrips, 1)).toFixed(1)} {t('stats_entries_per_trip')}</div>
               </div>
             </div>
           )}
